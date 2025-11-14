@@ -40,6 +40,19 @@ export function CustomerFeedback({ orderId, customerId, onComplete }: CustomerFe
         throw new Error(errors);
       }
 
+      // Check rate limit (5 submissions per 10 minutes per order)
+      const identifier = `feedback_${orderId}`;
+      const { data: canProceed } = await supabase.rpc('check_rate_limit' as any, {
+        _identifier: identifier,
+        _action: 'submit_feedback',
+        _max_attempts: 5,
+        _window_minutes: 10
+      });
+
+      if (!canProceed) {
+        throw new Error("Too many submissions. Please wait a few minutes before trying again.");
+      }
+
       const { error } = await supabase.from("customer_feedback").insert({
         order_id: orderId,
         customer_id: customerId,
