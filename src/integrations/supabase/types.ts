@@ -267,6 +267,95 @@ export type Database = {
         }
         Relationships: []
       }
+      currency_settings: {
+        Row: {
+          branch_id: string | null
+          currency_code: string
+          currency_symbol: string
+          exchange_rate: number
+          id: string
+          is_default: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          currency_code?: string
+          currency_symbol?: string
+          exchange_rate?: number
+          id?: string
+          is_default?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          currency_code?: string
+          currency_symbol?: string
+          exchange_rate?: number
+          id?: string
+          is_default?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "currency_settings_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: true
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_feedback: {
+        Row: {
+          ambiance_rating: number | null
+          comment: string | null
+          created_at: string | null
+          customer_id: string | null
+          food_rating: number | null
+          id: string
+          order_id: string | null
+          rating: number
+          service_rating: number | null
+        }
+        Insert: {
+          ambiance_rating?: number | null
+          comment?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          food_rating?: number | null
+          id?: string
+          order_id?: string | null
+          rating: number
+          service_rating?: number | null
+        }
+        Update: {
+          ambiance_rating?: number | null
+          comment?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          food_rating?: number | null
+          id?: string
+          order_id?: string | null
+          rating?: number
+          service_rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_feedback_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_feedback_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           created_at: string | null
@@ -305,6 +394,50 @@ export type Database = {
           visit_count?: number | null
         }
         Relationships: []
+      }
+      email_report_settings: {
+        Row: {
+          branch_id: string | null
+          created_at: string | null
+          email: string
+          enabled: boolean | null
+          frequency: string
+          id: string
+          last_sent_at: string | null
+          report_type: string
+          user_id: string
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string | null
+          email: string
+          enabled?: boolean | null
+          frequency: string
+          id?: string
+          last_sent_at?: string | null
+          report_type: string
+          user_id: string
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string | null
+          email?: string
+          enabled?: boolean | null
+          frequency?: string
+          id?: string
+          last_sent_at?: string | null
+          report_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_report_settings_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       employee_shifts: {
         Row: {
@@ -413,6 +546,7 @@ export type Database = {
       }
       inventory_components: {
         Row: {
+          barcode: string | null
           branch_id: string | null
           cost_per_unit: number
           created_at: string | null
@@ -424,6 +558,7 @@ export type Database = {
           unit: string
         }
         Insert: {
+          barcode?: string | null
           branch_id?: string | null
           cost_per_unit?: number
           created_at?: string | null
@@ -435,6 +570,7 @@ export type Database = {
           unit: string
         }
         Update: {
+          barcode?: string | null
           branch_id?: string | null
           cost_per_unit?: number
           created_at?: string | null
