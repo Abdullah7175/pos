@@ -10,6 +10,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShoppingCart, Plus, Minus, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { LiveChat } from "@/components/chat/LiveChat";
+import { z } from "zod";
+
+const customerSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100, "Name must be less than 100 characters"),
+  phone: z.string().trim().regex(/^\+?[0-9]{10,15}$/, "Invalid phone number (must be 10-15 digits)"),
+});
 
 interface CartItem {
   id: string;
@@ -60,8 +66,15 @@ export default function QROrdering() {
 
   const placeOrderMutation = useMutation({
     mutationFn: async () => {
-      if (!customerName || !customerPhone) {
-        throw new Error("Please provide your name and phone");
+      // Validate customer input
+      const validationResult = customerSchema.safeParse({
+        name: customerName,
+        phone: customerPhone,
+      });
+
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        throw new Error(errors);
       }
 
       // Create or get customer

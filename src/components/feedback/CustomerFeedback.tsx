@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Star, Send } from "lucide-react";
+import { z } from "zod";
+
+const feedbackSchema = z.object({
+  rating: z.number().min(1, "Overall rating is required").max(5),
+  comment: z.string().max(1000, "Comment must be less than 1000 characters").optional(),
+});
 
 interface CustomerFeedbackProps {
   orderId: string;
@@ -23,8 +29,15 @@ export function CustomerFeedback({ orderId, customerId, onComplete }: CustomerFe
 
   const submitFeedbackMutation = useMutation({
     mutationFn: async () => {
-      if (rating === 0) {
-        throw new Error("Please provide an overall rating");
+      // Validate feedback input
+      const validationResult = feedbackSchema.safeParse({
+        rating,
+        comment: comment.trim(),
+      });
+
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        throw new Error(errors);
       }
 
       const { error } = await supabase.from("customer_feedback").insert({
