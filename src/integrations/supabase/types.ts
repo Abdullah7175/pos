@@ -188,6 +188,93 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_conversations: {
+        Row: {
+          branch_id: string | null
+          created_at: string | null
+          customer_id: string | null
+          id: string
+          order_id: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          order_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          order_id?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_conversations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_conversations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_conversations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          conversation_id: string
+          created_at: string | null
+          id: string
+          message: string
+          sender_id: string | null
+          sender_type: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string | null
+          id?: string
+          message: string
+          sender_id?: string | null
+          sender_type: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string | null
+          id?: string
+          message?: string
+          sender_id?: string | null
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       combo_items: {
         Row: {
           combo_id: string
@@ -394,6 +481,110 @@ export type Database = {
           visit_count?: number | null
         }
         Relationships: []
+      }
+      deliveries: {
+        Row: {
+          assigned_at: string | null
+          created_at: string | null
+          customer_address: string
+          customer_phone: string
+          delivered_at: string | null
+          delivery_notes: string | null
+          driver_id: string | null
+          estimated_delivery_time: string | null
+          id: string
+          order_id: string
+          picked_up_at: string | null
+          status: string | null
+        }
+        Insert: {
+          assigned_at?: string | null
+          created_at?: string | null
+          customer_address: string
+          customer_phone: string
+          delivered_at?: string | null
+          delivery_notes?: string | null
+          driver_id?: string | null
+          estimated_delivery_time?: string | null
+          id?: string
+          order_id: string
+          picked_up_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          assigned_at?: string | null
+          created_at?: string | null
+          customer_address?: string
+          customer_phone?: string
+          delivered_at?: string | null
+          delivery_notes?: string | null
+          driver_id?: string | null
+          estimated_delivery_time?: string | null
+          id?: string
+          order_id?: string
+          picked_up_at?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliveries_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_drivers: {
+        Row: {
+          active: boolean | null
+          branch_id: string | null
+          created_at: string | null
+          current_location: Json | null
+          full_name: string
+          id: string
+          phone: string
+          status: string | null
+          vehicle_type: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          branch_id?: string | null
+          created_at?: string | null
+          current_location?: Json | null
+          full_name: string
+          id?: string
+          phone: string
+          status?: string | null
+          vehicle_type?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          branch_id?: string | null
+          created_at?: string | null
+          current_location?: Json | null
+          full_name?: string
+          id?: string
+          phone?: string
+          status?: string | null
+          vehicle_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_drivers_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       email_report_settings: {
         Row: {
@@ -1252,6 +1443,67 @@ export type Database = {
             columns: ["modifier_option_id"]
             isOneToOne: false
             referencedRelation: "modifier_options"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservations: {
+        Row: {
+          branch_id: string | null
+          created_at: string | null
+          customer_id: string | null
+          id: string
+          party_size: number
+          reservation_date: string
+          special_requests: string | null
+          status: string | null
+          table_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          party_size: number
+          reservation_date: string
+          special_requests?: string | null
+          status?: string | null
+          table_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          id?: string
+          party_size?: number
+          reservation_date?: string
+          special_requests?: string | null
+          status?: string | null
+          table_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservations_table_id_fkey"
+            columns: ["table_id"]
+            isOneToOne: false
+            referencedRelation: "restaurant_tables"
             referencedColumns: ["id"]
           },
         ]
