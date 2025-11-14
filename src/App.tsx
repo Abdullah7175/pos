@@ -10,6 +10,8 @@ import KDS from "./pages/KDS";
 import Manager from "./pages/Manager";
 import Admin from "./pages/Admin";
 import CustomerDisplay from "./pages/CustomerDisplay";
+import CustomerApp from "./pages/CustomerApp";
+import MenuBoard from "./pages/MenuBoard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +30,8 @@ const App = () => (
           <Route path="/manager" element={<Manager />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/display" element={<CustomerDisplay />} />
+          <Route path="/customer" element={<CustomerApp />} />
+          <Route path="/menu-board" element={<MenuBoard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

@@ -170,6 +170,68 @@ export default function Index() {
           </div>
         </section>
 
+        <section className="mb-16">
+          <h3 className="text-3xl font-bold text-center mb-8">Customer Experience</h3>
+          <div className="grid md:grid-cols-3 gap-6">
+            <Link to="/customer">
+              <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer h-full">
+                <img
+                  src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80"
+                  alt="Customer App"
+                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ShoppingCart className="h-5 w-5" />
+                    Customer Mobile App
+                  </CardTitle>
+                  <CardDescription>
+                    Mobile-first ordering experience with cart management
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+
+            <Link to="/menu-board">
+              <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer h-full">
+                <img
+                  src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80"
+                  alt="Digital Menu Board"
+                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" />
+                    Digital Menu Board
+                  </CardTitle>
+                  <CardDescription>
+                    Large display menu for restaurants and stores
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+
+            <Link to="/display">
+              <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer h-full">
+                <img
+                  src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&q=80"
+                  alt="Order Display"
+                  className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Bell className="h-5 w-5" />
+                    Order Status Display
+                  </CardTitle>
+                  <CardDescription>
+                    Real-time order tracking for customer pickup
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          </div>
+        </section>
+
         <section className="grid md:grid-cols-4 gap-4 mb-16">
           <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
             <CardContent className="pt-6">

@@ -6,6 +6,8 @@ import { ReceiptPrint } from "@/components/pos/ReceiptPrint";
 import { PromotionSelector } from "@/components/pos/PromotionSelector";
 import { SplitPayment } from "@/components/pos/SplitPayment";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
+import { PushNotifications } from "@/components/notifications/PushNotifications";
+import { SmartRecommendations } from "@/components/pos/SmartRecommendations";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogOut, User, Printer, Search, Store } from "lucide-react";
@@ -354,7 +356,11 @@ const POS = () => {
       <div className="flex-1 flex overflow-hidden">
         {/* Menu Grid */}
         <div className="flex-1 overflow-hidden flex flex-col bg-muted/30">
-          <MenuGrid onItemSelect={handleItemSelect} />
+          <div className="p-4 space-y-4 overflow-auto">
+            <PushNotifications />
+            <SmartRecommendations onSelectItem={handleItemSelect} />
+            <MenuGrid onItemSelect={handleItemSelect} />
+          </div>
         </div>
 
         {/* Order Panel */}
