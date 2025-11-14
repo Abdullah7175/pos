@@ -8,6 +8,7 @@ import { SplitPayment } from "@/components/pos/SplitPayment";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { PushNotifications } from "@/components/notifications/PushNotifications";
 import { SmartRecommendations } from "@/components/pos/SmartRecommendations";
+import { VoiceOrdering } from "@/components/pos/VoiceOrdering";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogOut, User, Printer, Search, Store } from "lucide-react";
@@ -157,6 +158,41 @@ const POS = () => {
     }
 
     toast.success(`Added ${item.name} to order`);
+  };
+
+  const handleVoiceItemDetected = async (itemName: string, quantity: number) => {
+    // Query menu items and combos
+    const { data: menuItems } = await supabase
+      .from("menu_items")
+      .select("*, categories(*)")
+      .eq("active", true);
+    
+    const { data: combos } = await supabase
+      .from("combos")
+      .select("*")
+      .eq("active", true);
+
+    // Try to match menu item
+    const matchedMenuItem = menuItems?.find((item) =>
+      item.name.toLowerCase().includes(itemName.toLowerCase())
+    );
+
+    // Try to match combo
+    const matchedCombo = combos?.find((combo) =>
+      combo.name.toLowerCase().includes(itemName.toLowerCase())
+    );
+
+    const matchedItem = matchedMenuItem || matchedCombo;
+
+    if (matchedItem) {
+      const isCombo = !!matchedCombo;
+      for (let i = 0; i < quantity; i++) {
+        handleItemSelect({ ...matchedItem, isCombo });
+      }
+      toast.success(`Added ${quantity} ${matchedItem.name} to order`);
+    } else {
+      toast.error(`Could not find "${itemName}" in menu`);
+    }
   };
 
   const handleRemoveItem = (id: string) => {
@@ -357,6 +393,7 @@ const POS = () => {
         {/* Menu Grid */}
         <div className="flex-1 overflow-hidden flex flex-col bg-muted/30">
           <div className="p-4 space-y-4 overflow-auto">
+            <VoiceOrdering onItemDetected={handleVoiceItemDetected} />
             <PushNotifications />
             <SmartRecommendations onSelectItem={handleItemSelect} />
             <MenuGrid onItemSelect={handleItemSelect} />
