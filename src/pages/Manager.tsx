@@ -14,6 +14,9 @@ import { BulkOrderManagement } from "@/components/manager/BulkOrderManagement";
 import { AdvancedReports } from "@/components/manager/AdvancedReports";
 import { PromotionManagement } from "@/components/manager/PromotionManagement";
 import { FinancialReports } from "@/components/manager/FinancialReports";
+import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
+import { RecipeManagement } from "@/components/manager/RecipeManagement";
+import { SmartReordering } from "@/components/manager/SmartReordering";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -56,16 +59,19 @@ export default function Manager() {
 
       <div className="container mx-auto px-4 py-6">
         <Tabs defaultValue="analytics" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-12 mb-6 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="financial">Financial</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
+            <TabsTrigger value="reordering">Smart Reorder</TabsTrigger>
+            <TabsTrigger value="recipes">Recipes</TabsTrigger>
             <TabsTrigger value="menu">Menu</TabsTrigger>
             <TabsTrigger value="combos">Combos</TabsTrigger>
             <TabsTrigger value="promotions">Promotions</TabsTrigger>
             <TabsTrigger value="employees">Employees</TabsTrigger>
+            <TabsTrigger value="employee-analytics">Performance</TabsTrigger>
             <TabsTrigger value="tables">Tables</TabsTrigger>
             <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
             <TabsTrigger value="branches">Branches</TabsTrigger>
@@ -122,6 +128,18 @@ export default function Manager() {
 
           <TabsContent value="bulk-orders">
             <BulkOrderManagement />
+          </TabsContent>
+
+          <TabsContent value="employee-analytics">
+            <EmployeeAnalytics />
+          </TabsContent>
+
+          <TabsContent value="recipes">
+            <RecipeManagement />
+          </TabsContent>
+
+          <TabsContent value="reordering">
+            <SmartReordering />
           </TabsContent>
         </Tabs>
       </div>
