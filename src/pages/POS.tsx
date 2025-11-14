@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { MenuGrid } from "@/components/pos/MenuGrid";
 import { OrderPanel } from "@/components/pos/OrderPanel";
+import { ReceiptPrint } from "@/components/pos/ReceiptPrint";
 import { Button } from "@/components/ui/button";
-import { LogOut, User } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { LogOut, User, Printer, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+import { useReactToPrint } from "react-to-print";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +17,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
 
 interface OrderItem {
   id: string;
@@ -32,6 +44,61 @@ const POS = () => {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "easypaisa" | "card">("cash");
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway" | "drive_thru" | "delivery">("dine_in");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [selectedTable, setSelectedTable] = useState<string>("");
+  const [lastOrder, setLastOrder] = useState<any>(null);
+  const receiptRef = useRef<HTMLDivElement>(null);
+
+  const { data: tables } = useQuery({
+    queryKey: ["available-tables"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("restaurant_tables")
+        .select("*")
+        .eq("status", "available")
+        .order("table_number");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: profile } = useQuery({
+    queryKey: ["cashier-profile", user?.id],
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const handlePrint = useReactToPrint({
+    contentRef: receiptRef,
+  });
+
+  const lookupCustomer = async () => {
+    if (!customerPhone) return;
+    
+    const { data, error } = await supabase
+      .from("customers")
+      .select("*")
+      .eq("phone", customerPhone)
+      .single();
+
+    if (error) {
+      toast.info("Customer not found. Create new customer in Manager Dashboard.");
+      setSelectedCustomer(null);
+    } else {
+      setSelectedCustomer(data);
+      toast.success(`Customer found: ${data.name} - ${data.loyalty_points} points`);
+    }
+  };
 
   const handleItemSelect = (item: any) => {
     const isCombo = item.isCombo;
@@ -87,9 +154,17 @@ const POS = () => {
 
   const confirmCheckout = async () => {
     try {
+      if (orderType === "dine_in" && !selectedTable) {
+        toast.error("Please select a table for dine-in orders");
+        return;
+      }
+
       const subtotal = orderItems.reduce((sum, item) => sum + item.subtotal, 0);
       const tax = subtotal * 0.16;
       const total = subtotal + tax;
+
+      // Calculate loyalty points (1 point per Rs. 100 spent)
+      const pointsEarned = Math.floor(total / 100);
 
       // Create order
       const { data: order, error: orderError } = await supabase
@@ -100,11 +175,21 @@ const POS = () => {
           total_amount: total,
           tax_amount: tax,
           cashier_id: user?.id,
+          customer_id: selectedCustomer?.id || null,
+          table_id: orderType === "dine_in" ? selectedTable : null,
         })
         .select()
         .single();
 
       if (orderError) throw orderError;
+
+      // Update table status if dine-in
+      if (orderType === "dine_in" && selectedTable) {
+        await supabase
+          .from("restaurant_tables")
+          .update({ status: "occupied", current_order_id: order.id })
+          .eq("id", selectedTable);
+      }
 
       // Create order items
       const { error: itemsError } = await supabase.from("order_items").insert(
@@ -132,15 +217,69 @@ const POS = () => {
 
       if (paymentError) throw paymentError;
 
+      // Update customer loyalty points
+      if (selectedCustomer) {
+        const newPoints = selectedCustomer.loyalty_points + pointsEarned;
+        const newTotalSpent = Number(selectedCustomer.total_spent) + total;
+        const newVisitCount = selectedCustomer.visit_count + 1;
+
+        // Determine tier based on total spent
+        let tier = "bronze";
+        if (newTotalSpent >= 50000) tier = "platinum";
+        else if (newTotalSpent >= 25000) tier = "gold";
+        else if (newTotalSpent >= 10000) tier = "silver";
+
+        await supabase
+          .from("customers")
+          .update({
+            loyalty_points: newPoints,
+            total_spent: newTotalSpent,
+            visit_count: newVisitCount,
+            loyalty_tier: tier,
+          })
+          .eq("id", selectedCustomer.id);
+
+        // Create loyalty transaction
+        await supabase.from("loyalty_transactions").insert({
+          customer_id: selectedCustomer.id,
+          order_id: order.id,
+          points_change: pointsEarned,
+          transaction_type: "earned",
+          description: `Earned ${pointsEarned} points from order #${order.order_number}`,
+        });
+
+        toast.success(`Customer earned ${pointsEarned} points!`);
+      }
+
       // Update order status to preparing and set KDS start time
       await supabase
         .from("orders")
         .update({ status: "preparing", kds_started_at: new Date().toISOString() })
         .eq("id", order.id);
 
+      setLastOrder({
+        orderNumber: order.order_number,
+        orderType: order.order_type,
+        items: orderItems,
+        subtotal,
+        tax,
+        total,
+        paymentMethod,
+        cashierName: profile?.full_name,
+        customerName: selectedCustomer?.name,
+      });
+
       toast.success(`Order #${order.order_number} placed successfully!`);
       setOrderItems([]);
       setCheckoutOpen(false);
+      setSelectedCustomer(null);
+      setCustomerPhone("");
+      setSelectedTable("");
+
+      // Auto print receipt
+      setTimeout(() => {
+        handlePrint();
+      }, 500);
     } catch (error: any) {
       toast.error(error.message || "Failed to place order");
     }
@@ -201,6 +340,40 @@ const POS = () => {
           </DialogHeader>
           <div className="space-y-6 py-4">
             <div className="space-y-3">
+              <Label>Customer Lookup (Optional)</Label>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Phone number"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && lookupCustomer()}
+                />
+                <Button onClick={lookupCustomer} variant="outline" size="icon">
+                  <Search className="w-4 h-4" />
+                </Button>
+              </div>
+              {selectedCustomer && (
+                <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-semibold">{selectedCustomer.name}</p>
+                      <p className="text-sm text-muted-foreground">{selectedCustomer.phone}</p>
+                    </div>
+                    <Badge className="bg-yellow-500">
+                      {selectedCustomer.loyalty_points} pts
+                    </Badge>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Badge variant="outline">{selectedCustomer.loyalty_tier}</Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {selectedCustomer.visit_count} visits
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
               <Label>Order Type</Label>
               <RadioGroup value={orderType} onValueChange={(v: any) => setOrderType(v)}>
                 <div className="flex items-center space-x-2">
@@ -221,6 +394,24 @@ const POS = () => {
                 </div>
               </RadioGroup>
             </div>
+
+            {orderType === "dine_in" && (
+              <div className="space-y-3">
+                <Label>Select Table</Label>
+                <Select value={selectedTable} onValueChange={setSelectedTable}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a table" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tables?.map((table) => (
+                      <SelectItem key={table.id} value={table.id}>
+                        Table #{table.table_number} ({table.seats} seats)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="space-y-3">
               <Label>Payment Method</Label>
@@ -250,6 +441,22 @@ const POS = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Hidden Receipt for Printing */}
+      {lastOrder && (
+        <ReceiptPrint
+          ref={receiptRef}
+          orderNumber={lastOrder.orderNumber}
+          orderType={lastOrder.orderType}
+          items={lastOrder.items}
+          subtotal={lastOrder.subtotal}
+          tax={lastOrder.tax}
+          total={lastOrder.total}
+          paymentMethod={lastOrder.paymentMethod}
+          cashierName={lastOrder.cashierName}
+          customerName={lastOrder.customerName}
+        />
+      )}
     </div>
   );
 };

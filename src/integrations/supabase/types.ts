@@ -120,6 +120,80 @@ export type Database = {
         }
         Relationships: []
       }
+      customers: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          id: string
+          loyalty_points: number | null
+          loyalty_tier: string | null
+          name: string
+          phone: string
+          total_spent: number | null
+          updated_at: string | null
+          visit_count: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          loyalty_points?: number | null
+          loyalty_tier?: string | null
+          name: string
+          phone: string
+          total_spent?: number | null
+          updated_at?: string | null
+          visit_count?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          loyalty_points?: number | null
+          loyalty_tier?: string | null
+          name?: string
+          phone?: string
+          total_spent?: number | null
+          updated_at?: string | null
+          visit_count?: number | null
+        }
+        Relationships: []
+      }
+      employee_shifts: {
+        Row: {
+          break_minutes: number | null
+          clock_in: string
+          clock_out: string | null
+          created_at: string | null
+          employee_id: string
+          id: string
+        }
+        Insert: {
+          break_minutes?: number | null
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string | null
+          employee_id: string
+          id?: string
+        }
+        Update: {
+          break_minutes?: number | null
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string | null
+          employee_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_shifts_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_components: {
         Row: {
           cost_per_unit: number
@@ -179,6 +253,51 @@ export type Database = {
             columns: ["modifier_id"]
             isOneToOne: false
             referencedRelation: "modifiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loyalty_transactions: {
+        Row: {
+          created_at: string | null
+          customer_id: string
+          description: string | null
+          id: string
+          order_id: string | null
+          points_change: number
+          transaction_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          customer_id: string
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          points_change: number
+          transaction_type: string
+        }
+        Update: {
+          created_at?: string | null
+          customer_id?: string
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          points_change?: number
+          transaction_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_transactions_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loyalty_transactions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -394,12 +513,14 @@ export type Database = {
           cashier_id: string
           completed_at: string | null
           created_at: string | null
+          customer_id: string | null
           customer_name: string | null
           id: string
           kds_started_at: string | null
           order_number: number
           order_type: Database["public"]["Enums"]["order_type"]
           status: Database["public"]["Enums"]["order_status"]
+          table_id: string | null
           tax_amount: number
           total_amount: number
         }
@@ -407,12 +528,14 @@ export type Database = {
           cashier_id: string
           completed_at?: string | null
           created_at?: string | null
+          customer_id?: string | null
           customer_name?: string | null
           id?: string
           kds_started_at?: string | null
           order_number?: number
           order_type?: Database["public"]["Enums"]["order_type"]
           status?: Database["public"]["Enums"]["order_status"]
+          table_id?: string | null
           tax_amount?: number
           total_amount?: number
         }
@@ -420,16 +543,33 @@ export type Database = {
           cashier_id?: string
           completed_at?: string | null
           created_at?: string | null
+          customer_id?: string | null
           customer_name?: string | null
           id?: string
           kds_started_at?: string | null
           order_number?: number
           order_type?: Database["public"]["Enums"]["order_type"]
           status?: Database["public"]["Enums"]["order_status"]
+          table_id?: string | null
           tax_amount?: number
           total_amount?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_table_id_fkey"
+            columns: ["table_id"]
+            isOneToOne: false
+            referencedRelation: "restaurant_tables"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -541,6 +681,41 @@ export type Database = {
             columns: ["modifier_option_id"]
             isOneToOne: false
             referencedRelation: "modifier_options"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurant_tables: {
+        Row: {
+          created_at: string | null
+          current_order_id: string | null
+          id: string
+          seats: number
+          status: string
+          table_number: number
+        }
+        Insert: {
+          created_at?: string | null
+          current_order_id?: string | null
+          id?: string
+          seats?: number
+          status?: string
+          table_number: number
+        }
+        Update: {
+          created_at?: string | null
+          current_order_id?: string | null
+          id?: string
+          seats?: number
+          status?: string
+          table_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_tables_current_order_id_fkey"
+            columns: ["current_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
