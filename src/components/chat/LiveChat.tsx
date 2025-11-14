@@ -9,6 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Send, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { z } from "zod";
+
+const messageSchema = z.object({
+  message: z.string().trim().min(1, "Message cannot be empty").max(1000, "Message must be less than 1000 characters"),
+});
 
 interface LiveChatProps {
   conversationId?: string;
@@ -93,6 +98,14 @@ export function LiveChat({ conversationId, customerId, orderId, senderType, send
 
   const sendMessageMutation = useMutation({
     mutationFn: async (text: string) => {
+      // Validate message input
+      const validationResult = messageSchema.safeParse({ message: text });
+
+      if (!validationResult.success) {
+        const errors = validationResult.error.errors.map(e => e.message).join(", ");
+        throw new Error(errors);
+      }
+
       if (!currentConversationId && !conversationId) {
         const conv = await createConversation.mutateAsync();
         const { error } = await supabase.from("chat_messages").insert({
