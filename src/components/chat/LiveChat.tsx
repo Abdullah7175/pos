@@ -106,6 +106,19 @@ export function LiveChat({ conversationId, customerId, orderId, senderType, send
         throw new Error(errors);
       }
 
+      // Check rate limit (20 messages per 5 minutes per user)
+      const identifier = `chat_${senderId || 'anonymous'}`;
+      const { data: canProceed } = await supabase.rpc('check_rate_limit' as any, {
+        _identifier: identifier,
+        _action: 'send_message',
+        _max_attempts: 20,
+        _window_minutes: 5
+      });
+
+      if (!canProceed) {
+        throw new Error("Too many messages. Please wait a moment before sending more.");
+      }
+
       if (!currentConversationId && !conversationId) {
         const conv = await createConversation.mutateAsync();
         const { error } = await supabase.from("chat_messages").insert({
