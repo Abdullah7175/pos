@@ -5,6 +5,10 @@ import { OrdersOverview } from "@/components/manager/OrdersOverview";
 import { InventoryManagement } from "@/components/manager/InventoryManagement";
 import { MenuManagement } from "@/components/manager/MenuManagement";
 import { ComboManagement } from "@/components/manager/ComboManagement";
+import { AnalyticsDashboard } from "@/components/manager/AnalyticsDashboard";
+import { EmployeeManagement } from "@/components/manager/EmployeeManagement";
+import { TableManagement } from "@/components/manager/TableManagement";
+import { LoyaltyManagement } from "@/components/manager/LoyaltyManagement";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -46,13 +50,21 @@ export default function Manager() {
       </div>
 
       <div className="container mx-auto px-4 py-6">
-        <Tabs defaultValue="orders" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+        <Tabs defaultValue="analytics" className="w-full">
+          <TabsList className="grid w-full grid-cols-8 mb-6">
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="menu">Menu</TabsTrigger>
             <TabsTrigger value="combos">Combos</TabsTrigger>
+            <TabsTrigger value="employees">Employees</TabsTrigger>
+            <TabsTrigger value="tables">Tables</TabsTrigger>
+            <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="analytics">
+            <AnalyticsDashboard />
+          </TabsContent>
 
           <TabsContent value="orders">
             <OrdersOverview />
@@ -68,6 +80,18 @@ export default function Manager() {
 
           <TabsContent value="combos">
             <ComboManagement />
+          </TabsContent>
+
+          <TabsContent value="employees">
+            <EmployeeManagement />
+          </TabsContent>
+
+          <TabsContent value="tables">
+            <TableManagement />
+          </TabsContent>
+
+          <TabsContent value="loyalty">
+            <LoyaltyManagement />
           </TabsContent>
         </Tabs>
       </div>
