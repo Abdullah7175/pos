@@ -7,13 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { BarcodeScanner } from "@/components/inventory/BarcodeScanner";
 import { toast } from "sonner";
-import { TrendingDown, TrendingUp, AlertTriangle, Package, Calendar } from "lucide-react";
+import { TrendingDown, TrendingUp, AlertTriangle, Package, Calendar, Scan } from "lucide-react";
 import { subDays } from "date-fns";
 
 export function InventoryManagement() {
   const queryClient = useQueryClient();
   const [restockAmounts, setRestockAmounts] = useState<Record<string, number>>({});
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [searchBarcode, setSearchBarcode] = useState("");
 
   const { data: inventory = [], refetch } = useQuery({
     queryKey: ["inventory"],
@@ -111,8 +114,35 @@ export function InventoryManagement() {
     }
   };
 
+  const handleBarcodeSearch = (barcode: string) => {
+    setSearchBarcode(barcode);
+    setIsScannerOpen(false);
+    
+    const foundItem = inventory.find((item) => item.barcode === barcode);
+    if (foundItem) {
+      toast.success(`Found: ${foundItem.name}`);
+      // Scroll to item
+      setTimeout(() => {
+        const element = document.getElementById(`item-${foundItem.id}`);
+        element?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    } else {
+      toast.error("Item not found with this barcode");
+    }
+  };
+
+  const filteredInventory = searchBarcode
+    ? inventory.filter((item) => item.barcode === searchBarcode)
+    : inventory;
+
   return (
     <div className="space-y-6">
+      <BarcodeScanner
+        isOpen={isScannerOpen}
+        onClose={() => setIsScannerOpen(false)}
+        onScan={handleBarcodeSearch}
+      />
+
       <div className="grid md:grid-cols-3 gap-4">
         <Card className="bg-gradient-to-br from-destructive/10 to-destructive/5">
           <CardContent className="pt-6">
@@ -159,11 +189,26 @@ export function InventoryManagement() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Package className="h-5 w-5" />
-            Inventory & Forecasting
-          </CardTitle>
-          <CardDescription>Real-time stock levels with 30-day consumption forecasting</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                Inventory & Forecasting
+              </CardTitle>
+              <CardDescription>Real-time stock levels with 30-day consumption forecasting</CardDescription>
+            </div>
+            <div className="flex gap-2">
+              {searchBarcode && (
+                <Button variant="outline" onClick={() => setSearchBarcode("")}>
+                  Clear Search
+                </Button>
+              )}
+              <Button onClick={() => setIsScannerOpen(true)} variant="outline" className="gap-2">
+                <Scan className="h-4 w-4" />
+                Scan Barcode
+              </Button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -180,13 +225,13 @@ export function InventoryManagement() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inventory.map((item) => {
+              {filteredInventory.map((item) => {
                 const forecast = getForecastData(item.id);
                 const isLowStock = item.current_stock <= item.min_stock_alert;
                 const daysNum = typeof forecast.daysRemaining === "number" ? forecast.daysRemaining : 999;
 
                 return (
-                  <TableRow key={item.id} className={isLowStock ? "bg-destructive/5" : ""}>
+                  <TableRow key={item.id} id={`item-${item.id}`} className={isLowStock ? "bg-destructive/5" : ""}>
                     <TableCell className="font-medium">
                       {item.name}
                       {isLowStock && (

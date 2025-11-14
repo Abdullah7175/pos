@@ -1,0 +1,96 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
+import { Navigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2, Shield } from "lucide-react";
+import { FeedbackDashboard } from "@/components/manager/FeedbackDashboard";
+import { EmailReports } from "@/components/manager/EmailReports";
+import { CurrencySettings } from "@/components/manager/CurrencySettings";
+import { BranchManagement } from "@/components/manager/BranchManagement";
+import { EmployeeManagement } from "@/components/manager/EmployeeManagement";
+import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
+
+export default function Admin() {
+  const { user } = useAuth();
+
+  const { data: hasManagerRole, isLoading } = useQuery({
+    queryKey: ["admin-role", user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      const { data } = await supabase.rpc("has_role", {
+        _user_id: user.id,
+        _role: "manager",
+      });
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user || !hasManagerRole) {
+    return <Navigate to="/" replace />;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="border-b bg-gradient-to-r from-primary via-accent to-secondary">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center gap-3">
+            <div className="bg-white rounded-full p-3">
+              <Shield className="h-8 w-8 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-primary-foreground">Admin Control Panel</h1>
+              <p className="text-primary-foreground/90">System-wide configuration and management</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-6">
+        <Tabs defaultValue="feedback" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6 h-auto flex-wrap gap-1">
+            <TabsTrigger value="feedback">Customer Feedback</TabsTrigger>
+            <TabsTrigger value="email-reports">Email Reports</TabsTrigger>
+            <TabsTrigger value="currency">Multi-Currency</TabsTrigger>
+            <TabsTrigger value="branches">Branches</TabsTrigger>
+            <TabsTrigger value="employees">Employees</TabsTrigger>
+            <TabsTrigger value="performance">Performance</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="feedback">
+            <FeedbackDashboard />
+          </TabsContent>
+
+          <TabsContent value="email-reports">
+            <EmailReports />
+          </TabsContent>
+
+          <TabsContent value="currency">
+            <CurrencySettings />
+          </TabsContent>
+
+          <TabsContent value="branches">
+            <BranchManagement />
+          </TabsContent>
+
+          <TabsContent value="employees">
+            <EmployeeManagement />
+          </TabsContent>
+
+          <TabsContent value="performance">
+            <EmployeeAnalytics />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

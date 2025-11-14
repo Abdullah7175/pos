@@ -39,19 +39,19 @@ export default function Index() {
     },
     {
       icon: TrendingUp,
-      title: "Analytics & Reports",
-      description: "Comprehensive financial reports, sales analytics, and forecasting",
+      title: "Manager Dashboard",
+      description: "Complete operations management with inventory, orders, and employee tracking",
       color: "text-success",
       image: reportsHero,
       link: "/manager"
     },
     {
       icon: Shield,
-      title: "Manager Dashboard",
-      description: "Complete control over branches, inventory, employees, and operations",
+      title: "Admin Panel",
+      description: "Complete control over branches, currencies, feedback, and system settings",
       color: "text-secondary",
       image: adminHero,
-      link: "/manager"
+      link: "/admin"
     }
   ];
 
@@ -80,6 +80,9 @@ export default function Index() {
           <div className="flex gap-2">
             <Button asChild variant="outline">
               <Link to="/auth">Login</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link to="/admin">Admin</Link>
             </Button>
             <Button asChild>
               <Link to="/manager">Dashboard</Link>

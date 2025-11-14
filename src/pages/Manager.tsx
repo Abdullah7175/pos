@@ -17,6 +17,7 @@ import { FinancialReports } from "@/components/manager/FinancialReports";
 import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
 import { RecipeManagement } from "@/components/manager/RecipeManagement";
 import { SmartReordering } from "@/components/manager/SmartReordering";
+import { FeedbackDashboard } from "@/components/manager/FeedbackDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -63,6 +64,7 @@ export default function Manager() {
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="financial">Financial</TabsTrigger>
+            <TabsTrigger value="feedback">Feedback</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="reordering">Smart Reorder</TabsTrigger>
@@ -140,6 +142,10 @@ export default function Manager() {
 
           <TabsContent value="reordering">
             <SmartReordering />
+          </TabsContent>
+
+          <TabsContent value="feedback">
+            <FeedbackDashboard />
           </TabsContent>
         </Tabs>
       </div>
