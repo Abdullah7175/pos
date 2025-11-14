@@ -1,0 +1,76 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/hooks/useAuth";
+import { Navigate } from "react-router-dom";
+import { OrdersOverview } from "@/components/manager/OrdersOverview";
+import { InventoryManagement } from "@/components/manager/InventoryManagement";
+import { MenuManagement } from "@/components/manager/MenuManagement";
+import { ComboManagement } from "@/components/manager/ComboManagement";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2 } from "lucide-react";
+
+export default function Manager() {
+  const { user } = useAuth();
+
+  const { data: hasManagerRole, isLoading } = useQuery({
+    queryKey: ["user-role", user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      const { data } = await supabase.rpc("has_role", {
+        _user_id: user.id,
+        _role: "manager",
+      });
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user || !hasManagerRole) {
+    return <Navigate to="/" replace />;
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="border-b bg-card">
+        <div className="container mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-foreground">Manager Dashboard</h1>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-6">
+        <Tabs defaultValue="orders" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 mb-6">
+            <TabsTrigger value="orders">Orders</TabsTrigger>
+            <TabsTrigger value="inventory">Inventory</TabsTrigger>
+            <TabsTrigger value="menu">Menu</TabsTrigger>
+            <TabsTrigger value="combos">Combos</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="orders">
+            <OrdersOverview />
+          </TabsContent>
+
+          <TabsContent value="inventory">
+            <InventoryManagement />
+          </TabsContent>
+
+          <TabsContent value="menu">
+            <MenuManagement />
+          </TabsContent>
+
+          <TabsContent value="combos">
+            <ComboManagement />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

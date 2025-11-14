@@ -22,7 +22,8 @@ interface OrderItem {
   quantity: number;
   unit_price: number;
   subtotal: number;
-  menu_item_id: string;
+  menu_item_id?: string;
+  combo_id?: string;
 }
 
 const POS = () => {
@@ -33,7 +34,11 @@ const POS = () => {
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway" | "drive_thru" | "delivery">("dine_in");
 
   const handleItemSelect = (item: any) => {
-    const existingItem = orderItems.find((oi) => oi.menu_item_id === item.id);
+    const isCombo = item.isCombo;
+    const itemId = isCombo ? item.id : item.id;
+    const existingItem = orderItems.find((oi) => 
+      isCombo ? oi.combo_id === itemId : oi.menu_item_id === itemId
+    );
 
     if (existingItem) {
       setOrderItems(
@@ -52,9 +57,9 @@ const POS = () => {
         id: crypto.randomUUID(),
         name: item.name,
         quantity: 1,
-        unit_price: item.base_price,
-        subtotal: item.base_price,
-        menu_item_id: item.id,
+        unit_price: isCombo ? item.combo_price : item.base_price,
+        subtotal: isCombo ? item.combo_price : item.base_price,
+        ...(isCombo ? { combo_id: item.id } : { menu_item_id: item.id }),
       };
       setOrderItems([...orderItems, newItem]);
     }
@@ -105,7 +110,8 @@ const POS = () => {
       const { error: itemsError } = await supabase.from("order_items").insert(
         orderItems.map((item) => ({
           order_id: order.id,
-          menu_item_id: item.menu_item_id,
+          menu_item_id: item.menu_item_id || null,
+          combo_id: item.combo_id || null,
           quantity: item.quantity,
           unit_price: item.unit_price,
           subtotal: item.subtotal,
