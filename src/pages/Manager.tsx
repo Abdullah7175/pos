@@ -24,6 +24,8 @@ import { DeliveryManagement } from "@/components/manager/DeliveryManagement";
 import { QRCodeGenerator } from "@/components/manager/QRCodeGenerator";
 import { SupplierManagement } from "@/components/manager/SupplierManagement";
 import { ShiftScheduling } from "@/components/manager/ShiftScheduling";
+import { TaxReports } from "@/components/manager/TaxReports";
+import { KPIDashboard } from "@/components/manager/KPIDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -65,11 +67,13 @@ export default function Manager() {
       </div>
 
       <div className="container mx-auto px-4 py-6">
-        <Tabs defaultValue="analytics" className="w-full">
+        <Tabs defaultValue="kpi" className="w-full">
           <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
+            <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="financial">Financial</TabsTrigger>
+            <TabsTrigger value="tax">Tax Reports</TabsTrigger>
             <TabsTrigger value="feedback">Feedback</TabsTrigger>
             <TabsTrigger value="kitchen">Kitchen</TabsTrigger>
             <TabsTrigger value="reservations">Reservations</TabsTrigger>
@@ -92,8 +96,16 @@ export default function Manager() {
             <TabsTrigger value="bulk-orders">Bulk Orders</TabsTrigger>
           </TabsList>
 
+          <TabsContent value="kpi">
+            <KPIDashboard />
+          </TabsContent>
+
           <TabsContent value="analytics">
             <AnalyticsDashboard />
+          </TabsContent>
+
+          <TabsContent value="tax">
+            <TaxReports />
           </TabsContent>
 
           <TabsContent value="kitchen">

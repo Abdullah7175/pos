@@ -10,6 +10,9 @@ import { CurrencySettings } from "@/components/manager/CurrencySettings";
 import { BranchManagement } from "@/components/manager/BranchManagement";
 import { EmployeeManagement } from "@/components/manager/EmployeeManagement";
 import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
+import { TaxReports } from "@/components/manager/TaxReports";
+import { KPIDashboard } from "@/components/manager/KPIDashboard";
+import { FinancialReports } from "@/components/manager/FinancialReports";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -56,8 +59,11 @@ export default function Admin() {
       </div>
 
       <div className="container mx-auto px-4 py-6">
-        <Tabs defaultValue="feedback" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6 mb-6 h-auto flex-wrap gap-1">
+        <Tabs defaultValue="kpi" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
+            <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
+            <TabsTrigger value="financial">Financial</TabsTrigger>
+            <TabsTrigger value="tax">Tax Reports</TabsTrigger>
             <TabsTrigger value="feedback">Customer Feedback</TabsTrigger>
             <TabsTrigger value="email-reports">Email Reports</TabsTrigger>
             <TabsTrigger value="currency">Multi-Currency</TabsTrigger>
@@ -65,6 +71,18 @@ export default function Admin() {
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="kpi">
+            <KPIDashboard />
+          </TabsContent>
+
+          <TabsContent value="financial">
+            <FinancialReports />
+          </TabsContent>
+
+          <TabsContent value="tax">
+            <TaxReports />
+          </TabsContent>
 
           <TabsContent value="feedback">
             <FeedbackDashboard />
