@@ -3,9 +3,12 @@ import { useAuth } from "@/hooks/useAuth";
 import { MenuGrid } from "@/components/pos/MenuGrid";
 import { OrderPanel } from "@/components/pos/OrderPanel";
 import { ReceiptPrint } from "@/components/pos/ReceiptPrint";
+import { PromotionSelector } from "@/components/pos/PromotionSelector";
+import { SplitPayment } from "@/components/pos/SplitPayment";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LogOut, User, Printer, Search } from "lucide-react";
+import { LogOut, User, Printer, Search, Store } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -42,25 +45,40 @@ const POS = () => {
   const { user, signOut } = useAuth();
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [useSplitPayment, setUseSplitPayment] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "easypaisa" | "card">("cash");
   const [orderType, setOrderType] = useState<"dine_in" | "takeaway" | "drive_thru" | "delivery">("dine_in");
   const [customerPhone, setCustomerPhone] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
   const [selectedTable, setSelectedTable] = useState<string>("");
+  const [selectedBranch, setSelectedBranch] = useState<string>("");
+  const [selectedPromotion, setSelectedPromotion] = useState<any>(null);
   const [lastOrder, setLastOrder] = useState<any>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
 
-  const { data: tables } = useQuery({
-    queryKey: ["available-tables"],
+  const { data: branches = [] } = useQuery({
+    queryKey: ["branches"],
     queryFn: async () => {
+      const { data, error } = await supabase.from("branches").select("*").eq("active", true);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: tables } = useQuery({
+    queryKey: ["available-tables", selectedBranch],
+    queryFn: async () => {
+      if (!selectedBranch) return [];
       const { data, error } = await supabase
         .from("restaurant_tables")
         .select("*")
         .eq("status", "available")
+        .eq("branch_id", selectedBranch)
         .order("table_number");
       if (error) throw error;
       return data;
     },
+    enabled: !!selectedBranch,
   });
 
   const { data: profile } = useQuery({

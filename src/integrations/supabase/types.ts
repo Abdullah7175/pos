@@ -14,6 +14,153 @@ export type Database = {
   }
   public: {
     Tables: {
+      branches: {
+        Row: {
+          active: boolean | null
+          address: string
+          branch_code: string
+          branch_name: string
+          created_at: string | null
+          email: string | null
+          id: string
+          manager_id: string | null
+          phone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          address: string
+          branch_code: string
+          branch_name: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          manager_id?: string | null
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          active?: boolean | null
+          address?: string
+          branch_code?: string
+          branch_name?: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          manager_id?: string | null
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      bulk_order_items: {
+        Row: {
+          bulk_order_id: string | null
+          created_at: string | null
+          id: string
+          inventory_component_id: string | null
+          quantity_approved: number | null
+          quantity_requested: number
+          subtotal: number
+          unit_cost: number
+        }
+        Insert: {
+          bulk_order_id?: string | null
+          created_at?: string | null
+          id?: string
+          inventory_component_id?: string | null
+          quantity_approved?: number | null
+          quantity_requested: number
+          subtotal: number
+          unit_cost: number
+        }
+        Update: {
+          bulk_order_id?: string | null
+          created_at?: string | null
+          id?: string
+          inventory_component_id?: string | null
+          quantity_approved?: number | null
+          quantity_requested?: number
+          subtotal?: number
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_order_items_bulk_order_id_fkey"
+            columns: ["bulk_order_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bulk_order_items_inventory_component_id_fkey"
+            columns: ["inventory_component_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_components"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bulk_orders: {
+        Row: {
+          approved_by: string | null
+          created_at: string | null
+          delivery_date: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          requested_by: string | null
+          requested_date: string | null
+          requesting_branch_id: string
+          status: string | null
+          supplying_branch_id: string | null
+          total_amount: number | null
+        }
+        Insert: {
+          approved_by?: string | null
+          created_at?: string | null
+          delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          order_number: string
+          requested_by?: string | null
+          requested_date?: string | null
+          requesting_branch_id: string
+          status?: string | null
+          supplying_branch_id?: string | null
+          total_amount?: number | null
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string | null
+          delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          order_number?: string
+          requested_by?: string | null
+          requested_date?: string | null
+          requesting_branch_id?: string
+          status?: string | null
+          supplying_branch_id?: string | null
+          total_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_orders_requesting_branch_id_fkey"
+            columns: ["requesting_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bulk_orders_supplying_branch_id_fkey"
+            columns: ["supplying_branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           active: boolean | null
@@ -161,6 +308,7 @@ export type Database = {
       }
       employee_shifts: {
         Row: {
+          branch_id: string | null
           break_minutes: number | null
           clock_in: string
           clock_out: string | null
@@ -169,6 +317,7 @@ export type Database = {
           id: string
         }
         Insert: {
+          branch_id?: string | null
           break_minutes?: number | null
           clock_in?: string
           clock_out?: string | null
@@ -177,6 +326,7 @@ export type Database = {
           id?: string
         }
         Update: {
+          branch_id?: string | null
           break_minutes?: number | null
           clock_in?: string
           clock_out?: string | null
@@ -186,6 +336,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "employee_shifts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "employee_shifts_employee_id_fkey"
             columns: ["employee_id"]
             isOneToOne: false
@@ -194,8 +351,69 @@ export type Database = {
           },
         ]
       }
+      financial_transactions: {
+        Row: {
+          amount: number
+          branch_id: string | null
+          category: string | null
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          id: string
+          order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"] | null
+          reference_number: string | null
+          transaction_date: string | null
+          transaction_type: string
+        }
+        Insert: {
+          amount: number
+          branch_id?: string | null
+          category?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          reference_number?: string | null
+          transaction_date?: string | null
+          transaction_type: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string | null
+          category?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"] | null
+          reference_number?: string | null
+          transaction_date?: string | null
+          transaction_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_transactions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_components: {
         Row: {
+          branch_id: string | null
           cost_per_unit: number
           created_at: string | null
           current_stock: number
@@ -206,6 +424,7 @@ export type Database = {
           unit: string
         }
         Insert: {
+          branch_id?: string | null
           cost_per_unit?: number
           created_at?: string | null
           current_stock?: number
@@ -216,6 +435,7 @@ export type Database = {
           unit: string
         }
         Update: {
+          branch_id?: string | null
           cost_per_unit?: number
           created_at?: string | null
           current_stock?: number
@@ -225,7 +445,15 @@ export type Database = {
           name?: string
           unit?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "inventory_components_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       item_modifiers: {
         Row: {
@@ -408,6 +636,50 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          branch_id: string | null
+          created_at: string | null
+          data: Json | null
+          id: string
+          message: string
+          notification_type: string
+          read: boolean | null
+          title: string
+          user_id: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          created_at?: string | null
+          data?: Json | null
+          id?: string
+          message: string
+          notification_type: string
+          read?: boolean | null
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          created_at?: string | null
+          data?: Json | null
+          id?: string
+          message?: string
+          notification_type?: string
+          read?: boolean | null
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_item_modifiers: {
         Row: {
           created_at: string | null
@@ -510,51 +782,70 @@ export type Database = {
       }
       orders: {
         Row: {
+          branch_id: string | null
           cashier_id: string
           completed_at: string | null
           created_at: string | null
           customer_id: string | null
           customer_name: string | null
+          discount_amount: number | null
           id: string
           kds_started_at: string | null
           order_number: number
           order_type: Database["public"]["Enums"]["order_type"]
+          promotion_id: string | null
           status: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount: number | null
           table_id: string | null
           tax_amount: number
           total_amount: number
         }
         Insert: {
+          branch_id?: string | null
           cashier_id: string
           completed_at?: string | null
           created_at?: string | null
           customer_id?: string | null
           customer_name?: string | null
+          discount_amount?: number | null
           id?: string
           kds_started_at?: string | null
           order_number?: number
           order_type?: Database["public"]["Enums"]["order_type"]
+          promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount?: number | null
           table_id?: string | null
           tax_amount?: number
           total_amount?: number
         }
         Update: {
+          branch_id?: string | null
           cashier_id?: string
           completed_at?: string | null
           created_at?: string | null
           customer_id?: string | null
           customer_name?: string | null
+          discount_amount?: number | null
           id?: string
           kds_started_at?: string | null
           order_number?: number
           order_type?: Database["public"]["Enums"]["order_type"]
+          promotion_id?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount?: number | null
           table_id?: string | null
           tax_amount?: number
           total_amount?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_customer_id_fkey"
             columns: ["customer_id"]
@@ -563,10 +854,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "orders_promotion_id_fkey"
+            columns: ["promotion_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "orders_table_id_fkey"
             columns: ["table_id"]
             isOneToOne: false
             referencedRelation: "restaurant_tables"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_splits: {
+        Row: {
+          amount: number
+          created_at: string | null
+          id: string
+          order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          status: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          id?: string
+          order_id?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          status?: Database["public"]["Enums"]["payment_status"] | null
+          transaction_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_splits_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
@@ -636,6 +972,105 @@ export type Database = {
         }
         Relationships: []
       }
+      promotion_items: {
+        Row: {
+          category_id: string | null
+          created_at: string | null
+          id: string
+          menu_item_id: string | null
+          promotion_id: string | null
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string | null
+          id?: string
+          menu_item_id?: string | null
+          promotion_id?: string | null
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string | null
+          id?: string
+          menu_item_id?: string | null
+          promotion_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotion_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotion_items_promotion_id_fkey"
+            columns: ["promotion_id"]
+            isOneToOne: false
+            referencedRelation: "promotions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      promotions: {
+        Row: {
+          active: boolean | null
+          branch_id: string | null
+          created_at: string | null
+          description: string | null
+          discount_value: number
+          end_date: string
+          id: string
+          max_discount_amount: number | null
+          min_order_amount: number | null
+          name: string
+          promotion_type: string
+          start_date: string
+        }
+        Insert: {
+          active?: boolean | null
+          branch_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          discount_value?: number
+          end_date: string
+          id?: string
+          max_discount_amount?: number | null
+          min_order_amount?: number | null
+          name: string
+          promotion_type: string
+          start_date: string
+        }
+        Update: {
+          active?: boolean | null
+          branch_id?: string | null
+          created_at?: string | null
+          description?: string | null
+          discount_value?: number
+          end_date?: string
+          id?: string
+          max_discount_amount?: number | null
+          min_order_amount?: number | null
+          name?: string
+          promotion_type?: string
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotions_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recipes: {
         Row: {
           created_at: string | null
@@ -687,6 +1122,7 @@ export type Database = {
       }
       restaurant_tables: {
         Row: {
+          branch_id: string | null
           created_at: string | null
           current_order_id: string | null
           id: string
@@ -695,6 +1131,7 @@ export type Database = {
           table_number: number
         }
         Insert: {
+          branch_id?: string | null
           created_at?: string | null
           current_order_id?: string | null
           id?: string
@@ -703,6 +1140,7 @@ export type Database = {
           table_number: number
         }
         Update: {
+          branch_id?: string | null
           created_at?: string | null
           current_order_id?: string | null
           id?: string
@@ -711,6 +1149,13 @@ export type Database = {
           table_number?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "restaurant_tables_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "restaurant_tables_current_order_id_fkey"
             columns: ["current_order_id"]
@@ -743,7 +1188,55 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      daily_sales_report: {
+        Row: {
+          branch_id: string | null
+          branch_name: string | null
+          net_sales: number | null
+          sale_date: string | null
+          total_discounts: number | null
+          total_orders: number | null
+          total_sales: number | null
+          total_tax: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      item_sales_report: {
+        Row: {
+          branch_id: string | null
+          branch_name: string | null
+          category_name: string | null
+          item_name: string | null
+          menu_item_id: string | null
+          times_ordered: number | null
+          total_quantity: number | null
+          total_revenue: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       has_role: {

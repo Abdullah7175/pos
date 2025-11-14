@@ -9,6 +9,9 @@ import { AnalyticsDashboard } from "@/components/manager/AnalyticsDashboard";
 import { EmployeeManagement } from "@/components/manager/EmployeeManagement";
 import { TableManagement } from "@/components/manager/TableManagement";
 import { LoyaltyManagement } from "@/components/manager/LoyaltyManagement";
+import { BranchManagement } from "@/components/manager/BranchManagement";
+import { BulkOrderManagement } from "@/components/manager/BulkOrderManagement";
+import { AdvancedReports } from "@/components/manager/AdvancedReports";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -51,8 +54,9 @@ export default function Manager() {
 
       <div className="container mx-auto px-4 py-6">
         <Tabs defaultValue="analytics" className="w-full">
-          <TabsList className="grid w-full grid-cols-8 mb-6">
+          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-11 mb-6 h-auto flex-wrap">
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="menu">Menu</TabsTrigger>
@@ -60,6 +64,8 @@ export default function Manager() {
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="tables">Tables</TabsTrigger>
             <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
+            <TabsTrigger value="branches">Branches</TabsTrigger>
+            <TabsTrigger value="bulk-orders">Bulk Orders</TabsTrigger>
           </TabsList>
 
           <TabsContent value="analytics">
@@ -92,6 +98,18 @@ export default function Manager() {
 
           <TabsContent value="loyalty">
             <LoyaltyManagement />
+          </TabsContent>
+
+          <TabsContent value="reports">
+            <AdvancedReports />
+          </TabsContent>
+
+          <TabsContent value="branches">
+            <BranchManagement />
+          </TabsContent>
+
+          <TabsContent value="bulk-orders">
+            <BulkOrderManagement />
           </TabsContent>
         </Tabs>
       </div>
