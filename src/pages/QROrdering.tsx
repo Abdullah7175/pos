@@ -89,6 +89,17 @@ export default function QROrdering() {
       const taxAmount = subtotal * 0.16;
       const totalAmount = subtotal + taxAmount;
 
+      // Get any staff user as cashier for QR orders
+      const { data: anyStaffUser } = await supabase
+        .from("profiles")
+        .select("id")
+        .limit(1)
+        .single();
+
+      if (!anyStaffUser) {
+        throw new Error("No staff users found in system");
+      }
+
       // Create order
       const { data: order, error: orderError } = await supabase
         .from("orders")
@@ -98,7 +109,7 @@ export default function QROrdering() {
           table_id: tableId,
           branch_id: branchId,
           order_type: "dine_in",
-          cashier_id: "00000000-0000-0000-0000-000000000000", // System user for QR orders
+          cashier_id: anyStaffUser.id,
           subtotal_before_discount: subtotal,
           tax_amount: taxAmount,
           total_amount: totalAmount,

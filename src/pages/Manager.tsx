@@ -22,6 +22,8 @@ import { KitchenAnalytics } from "@/components/manager/KitchenAnalytics";
 import { ReservationManagement } from "@/components/manager/ReservationManagement";
 import { DeliveryManagement } from "@/components/manager/DeliveryManagement";
 import { QRCodeGenerator } from "@/components/manager/QRCodeGenerator";
+import { SupplierManagement } from "@/components/manager/SupplierManagement";
+import { ShiftScheduling } from "@/components/manager/ShiftScheduling";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -73,6 +75,8 @@ export default function Manager() {
             <TabsTrigger value="reservations">Reservations</TabsTrigger>
             <TabsTrigger value="delivery">Delivery</TabsTrigger>
             <TabsTrigger value="qr-codes">QR Codes</TabsTrigger>
+            <TabsTrigger value="suppliers">Suppliers</TabsTrigger>
+            <TabsTrigger value="shifts">Shifts</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="reordering">Smart Reorder</TabsTrigger>
@@ -106,6 +110,14 @@ export default function Manager() {
 
           <TabsContent value="qr-codes">
             <QRCodeGenerator />
+          </TabsContent>
+
+          <TabsContent value="suppliers">
+            <SupplierManagement />
+          </TabsContent>
+
+          <TabsContent value="shifts">
+            <ShiftScheduling />
           </TabsContent>
 
           <TabsContent value="orders">
