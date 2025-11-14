@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      archived_orders: {
+        Row: {
+          branch_id: string | null
+          cashier_id: string
+          completed_at: string | null
+          created_at: string | null
+          customer_id: string | null
+          customer_name: string | null
+          discount_amount: number | null
+          id: string
+          kds_started_at: string | null
+          order_number: number
+          order_type: Database["public"]["Enums"]["order_type"]
+          promotion_id: string | null
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount: number | null
+          table_id: string | null
+          tax_amount: number
+          total_amount: number
+        }
+        Insert: {
+          branch_id?: string | null
+          cashier_id: string
+          completed_at?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          discount_amount?: number | null
+          id?: string
+          kds_started_at?: string | null
+          order_number?: number
+          order_type?: Database["public"]["Enums"]["order_type"]
+          promotion_id?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount?: number | null
+          table_id?: string | null
+          tax_amount?: number
+          total_amount?: number
+        }
+        Update: {
+          branch_id?: string | null
+          cashier_id?: string
+          completed_at?: string | null
+          created_at?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          discount_amount?: number | null
+          id?: string
+          kds_started_at?: string | null
+          order_number?: number
+          order_type?: Database["public"]["Enums"]["order_type"]
+          promotion_id?: string | null
+          status?: Database["public"]["Enums"]["order_status"]
+          subtotal_before_discount?: number | null
+          table_id?: string | null
+          tax_amount?: number
+          total_amount?: number
+        }
+        Relationships: []
+      }
       branches: {
         Row: {
           active: boolean | null
@@ -479,6 +539,30 @@ export type Database = {
           total_spent?: number | null
           updated_at?: string | null
           visit_count?: number | null
+        }
+        Relationships: []
+      }
+      data_retention_logs: {
+        Row: {
+          executed_at: string | null
+          executed_by: string | null
+          id: string
+          records_affected: number | null
+          task_name: string
+        }
+        Insert: {
+          executed_at?: string | null
+          executed_by?: string | null
+          id?: string
+          records_affected?: number | null
+          task_name: string
+        }
+        Update: {
+          executed_at?: string | null
+          executed_by?: string | null
+          id?: string
+          records_affected?: number | null
+          task_name?: string
         }
         Relationships: []
       }
@@ -1742,6 +1826,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_2fa_secrets: {
+        Row: {
+          backup_codes: string[] | null
+          created_at: string | null
+          enabled: boolean | null
+          id: string
+          secret: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          backup_codes?: string[] | null
+          created_at?: string | null
+          enabled?: boolean | null
+          id?: string
+          secret: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          backup_codes?: string[] | null
+          created_at?: string | null
+          enabled?: boolean | null
+          id?: string
+          secret?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -1816,6 +1930,9 @@ export type Database = {
       }
     }
     Functions: {
+      archive_old_orders: { Args: never; Returns: number }
+      cleanup_old_audit_logs: { Args: never; Returns: undefined }
+      cleanup_old_rate_limits: { Args: never; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1823,6 +1940,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      run_data_retention_cleanup: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "manager" | "cashier"

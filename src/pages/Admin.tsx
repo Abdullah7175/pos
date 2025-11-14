@@ -13,6 +13,9 @@ import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
 import { TaxReports } from "@/components/manager/TaxReports";
 import { KPIDashboard } from "@/components/manager/KPIDashboard";
 import { FinancialReports } from "@/components/manager/FinancialReports";
+import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
+import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
+import { DataRetention } from "@/components/manager/DataRetention";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -70,6 +73,9 @@ export default function Admin() {
             <TabsTrigger value="branches">Branches</TabsTrigger>
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
+            <TabsTrigger value="2fa">2FA</TabsTrigger>
+            <TabsTrigger value="retention">Data Retention</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kpi">
@@ -106,6 +112,18 @@ export default function Admin() {
 
           <TabsContent value="performance">
             <EmployeeAnalytics />
+          </TabsContent>
+
+          <TabsContent value="security">
+            <SecurityMonitoring />
+          </TabsContent>
+
+          <TabsContent value="2fa">
+            <TwoFactorAuth />
+          </TabsContent>
+
+          <TabsContent value="retention">
+            <DataRetention />
           </TabsContent>
         </Tabs>
       </div>

@@ -18,6 +18,8 @@ import posHero from "@/assets/pos-hero.jpg";
 import kdsHero from "@/assets/kds-hero.jpg";
 import reportsHero from "@/assets/reports-hero.jpg";
 import adminHero from "@/assets/admin-hero.jpg";
+import idsLogo from "@/assets/ids-logo.png";
+import { Footer } from "@/components/Footer";
 
 export default function Index() {
   const features = [
@@ -69,12 +71,10 @@ export default function Index() {
       <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
-              <ShoppingCart className="h-6 w-6 text-primary-foreground" />
-            </div>
+            <img src={idsLogo} alt="IDS Logo" className="h-10" />
             <div>
               <h1 className="text-xl font-bold text-foreground">Restaurant POS Pro</h1>
-              <p className="text-xs text-muted-foreground">Enterprise Management System</p>
+              <p className="text-xs text-muted-foreground">by IDS Inventor Design Studio</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -277,11 +277,7 @@ export default function Index() {
         </section>
       </main>
 
-      <footer className="border-t mt-16 py-8 bg-card/30">
-        <div className="container mx-auto px-4 text-center text-muted-foreground text-sm">
-          <p>© 2025 Restaurant POS Pro. Enterprise Restaurant Management System.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
