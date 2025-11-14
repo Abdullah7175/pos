@@ -26,6 +26,9 @@ import { SupplierManagement } from "@/components/manager/SupplierManagement";
 import { ShiftScheduling } from "@/components/manager/ShiftScheduling";
 import { TaxReports } from "@/components/manager/TaxReports";
 import { KPIDashboard } from "@/components/manager/KPIDashboard";
+import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
+import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
+import { DataRetention } from "@/components/manager/DataRetention";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -94,6 +97,9 @@ export default function Manager() {
             <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
             <TabsTrigger value="branches">Branches</TabsTrigger>
             <TabsTrigger value="bulk-orders">Bulk Orders</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
+            <TabsTrigger value="2fa">2FA</TabsTrigger>
+            <TabsTrigger value="retention">Data Retention</TabsTrigger>
           </TabsList>
 
           <TabsContent value="kpi">
@@ -194,6 +200,18 @@ export default function Manager() {
 
           <TabsContent value="feedback">
             <FeedbackDashboard />
+          </TabsContent>
+
+          <TabsContent value="security">
+            <SecurityMonitoring />
+          </TabsContent>
+
+          <TabsContent value="2fa">
+            <TwoFactorAuth />
+          </TabsContent>
+
+          <TabsContent value="retention">
+            <DataRetention />
           </TabsContent>
         </Tabs>
       </div>
