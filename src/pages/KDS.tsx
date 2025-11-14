@@ -16,6 +16,9 @@ interface Order {
   status: string;
   kds_started_at: string;
   created_at: string;
+  branches?: {
+    branch_name: string;
+  };
   order_items: Array<{
     id: string;
     quantity: number;
@@ -25,6 +28,9 @@ interface Order {
       name: string;
       prep_time_seconds: number;
     } | null;
+    combos?: {
+      name: string;
+    } | null;
   }>;
 }
 
@@ -32,25 +38,46 @@ const KDS = () => {
   const { user, signOut } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: orders = [] } = useQuery({
-    queryKey: ["kds_orders"],
+  const [selectedBranch, setSelectedBranch] = useState<string>("all");
+
+  const { data: branches = [] } = useQuery({
+    queryKey: ["branches"],
     queryFn: async () => {
       const { data, error } = await supabase
+        .from("branches")
+        .select("*")
+        .eq("active", true);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const { data: orders = [] } = useQuery({
+    queryKey: ["kds_orders", selectedBranch],
+    queryFn: async () => {
+      let query = supabase
         .from("orders")
         .select(`
           *,
+          branches(branch_name),
           order_items(
             *,
-            menu_items(name, prep_time_seconds)
+            menu_items(name, prep_time_seconds),
+            combos(name)
           )
         `)
         .in("status", ["preparing", "ready"])
         .order("kds_started_at", { ascending: true });
 
+      if (selectedBranch !== "all") {
+        query = query.eq("branch_id", selectedBranch);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data as Order[];
     },
-    refetchInterval: 5000, // Refetch every 5 seconds
+    refetchInterval: 5000,
   });
 
   useEffect(() => {
@@ -148,23 +175,42 @@ const KDS = () => {
   const readyOrders = orders.filter((o) => o.status === "ready");
 
   return (
-    <div className="h-screen flex flex-col bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-muted via-background to-muted/50">
       {/* Header */}
       <header className="bg-gradient-to-r from-primary via-accent to-secondary p-4 shadow-lg">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Flame className="w-8 h-8 text-primary-foreground" />
+            <div className="bg-white rounded-full p-2">
+              <Flame className="w-6 h-6 text-primary" />
+            </div>
             <div className="text-primary-foreground">
-              <h1 className="text-2xl font-bold">Kitchen Display System</h1>
-              <p className="text-sm opacity-90">
-                {preparingOrders.length} preparing • {readyOrders.length} ready
-              </p>
+              <h1 className="text-xl font-bold">Kitchen Display System</h1>
+              <p className="text-sm opacity-90">Real-time Order Management</p>
             </div>
           </div>
-          <Button variant="secondary" size="sm" onClick={signOut} className="gap-2">
-            <LogOut className="w-4 h-4" />
-            Sign Out
-          </Button>
+          <div className="flex items-center gap-3">
+            <select
+              value={selectedBranch}
+              onChange={(e) => setSelectedBranch(e.target.value)}
+              className="px-3 py-2 rounded-lg bg-white/10 text-primary-foreground border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
+            >
+              <option value="all">All Branches</option>
+              {branches.map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.branch_name}
+                </option>
+              ))}
+            </select>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={signOut}
+              className="gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign Out
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -180,14 +226,22 @@ const KDS = () => {
             <div className="space-y-4 pr-4">
               {preparingOrders.map((order) => (
                 <Card key={order.id} className="p-6 border-2 border-kds-preparing shadow-lg">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="text-4xl font-bold text-primary">
-                        #{order.order_number}
-                      </div>
-                      <Badge className={getOrderTypeColor(order.order_type)}>
-                        {order.order_type.replace("_", " ").toUpperCase()}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Badge className="text-base bg-gradient-to-r from-primary to-accent text-primary-foreground">
+                        Order #{order.order_number}
                       </Badge>
+                      <Badge
+                        variant="outline"
+                        className="capitalize border-2"
+                      >
+                        {order.order_type.replace("_", " ")}
+                      </Badge>
+                      {order.branches && (
+                        <Badge variant="secondary" className="text-xs">
+                          {order.branches.branch_name}
+                        </Badge>
+                      )}
                     </div>
                     <div
                       className={`text-3xl font-mono font-bold ${getTimeColor(
@@ -206,7 +260,7 @@ const KDS = () => {
                           {item.quantity}
                         </div>
                         <div className="flex-1">
-                          <p className="font-bold text-lg">{item.menu_items?.name}</p>
+                          <p className="font-bold text-lg">{item.menu_items?.name || item.combos?.name || "Item"}</p>
                           {item.special_instructions && (
                             <p className="text-sm text-muted-foreground italic">
                               {item.special_instructions}

@@ -12,6 +12,8 @@ import { LoyaltyManagement } from "@/components/manager/LoyaltyManagement";
 import { BranchManagement } from "@/components/manager/BranchManagement";
 import { BulkOrderManagement } from "@/components/manager/BulkOrderManagement";
 import { AdvancedReports } from "@/components/manager/AdvancedReports";
+import { PromotionManagement } from "@/components/manager/PromotionManagement";
+import { FinancialReports } from "@/components/manager/FinancialReports";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -54,13 +56,15 @@ export default function Manager() {
 
       <div className="container mx-auto px-4 py-6">
         <Tabs defaultValue="analytics" className="w-full">
-          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-11 mb-6 h-auto flex-wrap">
+          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-12 mb-6 h-auto flex-wrap">
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="financial">Financial</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="menu">Menu</TabsTrigger>
             <TabsTrigger value="combos">Combos</TabsTrigger>
+            <TabsTrigger value="promotions">Promotions</TabsTrigger>
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="tables">Tables</TabsTrigger>
             <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
@@ -102,6 +106,14 @@ export default function Manager() {
 
           <TabsContent value="reports">
             <AdvancedReports />
+          </TabsContent>
+
+          <TabsContent value="financial">
+            <FinancialReports />
+          </TabsContent>
+
+          <TabsContent value="promotions">
+            <PromotionManagement />
           </TabsContent>
 
           <TabsContent value="branches">
