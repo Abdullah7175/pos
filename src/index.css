@@ -2,105 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    /* McDonald's inspired color palette for POS */
     --background: 0 0% 98%;
     --foreground: 0 0% 10%;
-
     --card: 0 0% 100%;
     --card-foreground: 0 0% 10%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
-
-    /* Primary: Bold red (McDonald's signature) */
     --primary: 4 86% 48%;
     --primary-foreground: 0 0% 100%;
-
-    /* Secondary: Golden yellow accent */
     --secondary: 45 100% 51%;
     --secondary-foreground: 0 0% 10%;
-
-    /* Muted: Light grays for backgrounds */
     --muted: 210 20% 96%;
     --muted-foreground: 215 16% 47%;
-
-    /* Accent: Energetic orange for CTAs */
     --accent: 25 95% 53%;
     --accent-foreground: 0 0% 100%;
-
-    /* Success: Fresh green for completed states */
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
-
-    /* Warning: Amber for alerts */
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 10%;
-
-    /* Destructive: Bold red for cancellations */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-
-    /* Borders and inputs */
     --border: 214 32% 91%;
     --input: 214 32% 91%;
     --ring: 4 86% 48%;
-
-    /* Rounded corners for modern touch UI */
     --radius: 0.75rem;
-
-    /* KDS Status Colors */
-    --kds-pending: 38 92% 50%;
-    --kds-preparing: 217 91% 60%;
-    --kds-ready: 142 76% 36%;
-
-    /* Order type colors */
-    --order-dinein: 217 91% 60%;
-    --order-takeaway: 142 76% 36%;
-    --order-drivethru: 271 81% 56%;
-    --order-delivery: 25 95% 53%;
-
-    /* Transitions */
-    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-smooth: 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
     --background: 0 0% 7%;
     --foreground: 0 0% 98%;
-
     --card: 0 0% 10%;
     --card-foreground: 0 0% 98%;
-
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 98%;
-
     --primary: 4 86% 54%;
     --primary-foreground: 0 0% 100%;
-
     --secondary: 45 100% 58%;
     --secondary-foreground: 0 0% 10%;
-
     --muted: 215 20% 15%;
     --muted-foreground: 215 20% 65%;
-
     --accent: 25 95% 58%;
     --accent-foreground: 0 0% 100%;
-
     --success: 142 76% 42%;
     --success-foreground: 0 0% 100%;
-
     --warning: 38 92% 56%;
     --warning-foreground: 0 0% 10%;
-
     --destructive: 0 84% 65%;
     --destructive-foreground: 0 0% 100%;
-
     --border: 215 20% 20%;
     --input: 215 20% 20%;
     --ring: 4 86% 54%;
@@ -111,8 +61,21 @@ All colors MUST be HSL.
   * {
     @apply border-border;
   }
-
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  .animate-marquee {
+    animation: marquee 20s linear infinite;
   }
 }

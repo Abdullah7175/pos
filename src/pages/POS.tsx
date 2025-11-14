@@ -56,14 +56,19 @@ const POS = () => {
   const [lastOrder, setLastOrder] = useState<any>(null);
   const receiptRef = useRef<HTMLDivElement>(null);
 
+  // Auto-select first branch if available
   const { data: branches = [] } = useQuery({
     queryKey: ["branches"],
     queryFn: async () => {
       const { data, error } = await supabase.from("branches").select("*").eq("active", true);
       if (error) throw error;
+      if (data && data.length > 0 && !selectedBranch) {
+        setSelectedBranch(data[0].id);
+      }
       return data;
     },
   });
+
 
   const { data: tables } = useQuery({
     queryKey: ["available-tables", selectedBranch],
@@ -305,27 +310,43 @@ const POS = () => {
 
   return (
     <div className="h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-primary via-accent to-secondary p-4 shadow-lg">
+      {/* Tablet-Optimized Header */}
+      <header className="bg-gradient-to-r from-primary via-accent to-secondary p-3 md:p-4 shadow-lg">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-white rounded-full p-2">
-              <User className="w-6 h-6 text-primary" />
+          <div className="flex items-center gap-2 md:gap-3">
+            <div className="bg-white rounded-full p-1.5 md:p-2">
+              <User className="w-5 h-5 md:w-6 md:h-6 text-primary" />
             </div>
             <div className="text-primary-foreground">
-              <p className="text-sm font-medium">Cashier</p>
-              <p className="text-xs opacity-90">{user?.email}</p>
+              <p className="text-xs md:text-sm font-medium">{profile?.full_name || "Cashier"}</p>
+              <p className="text-[10px] md:text-xs opacity-90 truncate max-w-[150px]">{user?.email}</p>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={signOut}
-            className="gap-2"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign Out
-          </Button>
+          <div className="flex items-center gap-2">
+            <Select value={selectedBranch} onValueChange={setSelectedBranch}>
+              <SelectTrigger className="w-[140px] md:w-[180px] bg-white/10 border-white/20 text-primary-foreground">
+                <Store className="w-4 h-4 mr-1" />
+                <SelectValue placeholder="Branch" />
+              </SelectTrigger>
+              <SelectContent>
+                {branches.map((branch) => (
+                  <SelectItem key={branch.id} value={branch.id}>
+                    {branch.branch_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <NotificationCenter />
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={signOut}
+              className="gap-1 md:gap-2"
+            >
+              <LogOut className="w-3 h-3 md:w-4 md:h-4" />
+              <span className="hidden md:inline">Sign Out</span>
+            </Button>
+          </div>
         </div>
       </header>
 

@@ -1,142 +1,249 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AlertTriangle, Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
-import { useState } from "react";
+import { TrendingDown, TrendingUp, AlertTriangle, Package, Calendar } from "lucide-react";
+import { subDays } from "date-fns";
 
 export function InventoryManagement() {
+  const queryClient = useQueryClient();
   const [restockAmounts, setRestockAmounts] = useState<Record<string, number>>({});
 
-  const { data: inventory, refetch } = useQuery({
+  const { data: inventory = [], refetch } = useQuery({
     queryKey: ["inventory"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("inventory_components")
         .select("*")
         .order("name");
-
       if (error) throw error;
       return data;
     },
   });
 
-  const lowStockItems = inventory?.filter(
-    (item) => Number(item.current_stock) <= Number(item.min_stock_alert)
-  ) || [];
+  const { data: orderHistory = [] } = useQuery({
+    queryKey: ["order-history-30days"],
+    queryFn: async () => {
+      const thirtyDaysAgo = subDays(new Date(), 30);
+      const { data, error } = await supabase
+        .from("orders")
+        .select(`
+          *,
+          order_items (
+            *,
+            menu_items (
+              *,
+              recipes (
+                inventory_component_id,
+                quantity_used
+              )
+            )
+          )
+        `)
+        .gte("created_at", thirtyDaysAgo.toISOString())
+        .eq("status", "completed");
 
-  const handleRestock = async (itemId: string, amount: number) => {
-    const item = inventory?.find((i) => i.id === itemId);
-    if (!item || amount <= 0) return;
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
-    const { error } = await supabase
-      .from("inventory_components")
-      .update({
-        current_stock: Number(item.current_stock) + amount,
-        last_restocked_at: new Date().toISOString(),
-      })
-      .eq("id", itemId);
+  const getForecastData = (componentId: string) => {
+    let totalUsed = 0;
+    orderHistory.forEach((order) => {
+      order.order_items?.forEach((item: any) => {
+        item.menu_items?.recipes?.forEach((recipe: any) => {
+          if (recipe.inventory_component_id === componentId) {
+            totalUsed += recipe.quantity_used * item.quantity;
+          }
+        });
+      });
+    });
 
-    if (error) {
-      toast.error("Failed to restock item");
-    } else {
-      toast.success("Item restocked successfully");
-      setRestockAmounts({ ...restockAmounts, [itemId]: 0 });
+    const dailyAverage = totalUsed / 30;
+    const component = inventory.find((i) => i.id === componentId);
+    const daysRemaining = component ? Math.floor(component.current_stock / dailyAverage) : 0;
+
+    return {
+      totalUsed30Days: totalUsed,
+      dailyAverage: dailyAverage.toFixed(2),
+      daysRemaining: isFinite(daysRemaining) ? daysRemaining : "∞",
+      trend: dailyAverage > 0 ? "increasing" : "stable",
+    };
+  };
+
+  const lowStockItems = inventory.filter(
+    (item) => item.current_stock <= item.min_stock_alert
+  );
+
+  const restockMutation = useMutation({
+    mutationFn: async ({ itemId, amount }: { itemId: string; amount: number }) => {
+      const item = inventory.find((i) => i.id === itemId);
+      if (!item) throw new Error("Item not found");
+
+      const { error } = await supabase
+        .from("inventory_components")
+        .update({
+          current_stock: item.current_stock + amount,
+          last_restocked_at: new Date().toISOString(),
+        })
+        .eq("id", itemId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Inventory restocked successfully");
       refetch();
+      setRestockAmounts({});
+    },
+    onError: () => toast.error("Failed to restock inventory"),
+  });
+
+  const handleRestock = (itemId: string, amount: number) => {
+    if (amount > 0) {
+      restockMutation.mutate({ itemId, amount });
     }
   };
 
   return (
     <div className="space-y-6">
-      {lowStockItems.length > 0 && (
-        <Card className="border-amber-500 bg-amber-50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-700">
-              <AlertTriangle className="h-5 w-5" />
-              Low Stock Alerts ({lowStockItems.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {lowStockItems.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-3 bg-white rounded-lg">
-                  <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Current: {Number(item.current_stock).toFixed(1)} {item.unit} / 
-                      Min: {Number(item.min_stock_alert).toFixed(1)} {item.unit}
-                    </p>
-                  </div>
-                  <Badge variant="destructive">Low Stock</Badge>
-                </div>
-              ))}
+      <div className="grid md:grid-cols-3 gap-4">
+        <Card className="bg-gradient-to-br from-destructive/10 to-destructive/5">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 mb-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <div className="text-2xl font-bold">{lowStockItems.length}</div>
             </div>
+            <div className="text-sm text-muted-foreground">Low Stock Items</div>
           </CardContent>
         </Card>
+        <Card className="bg-gradient-to-br from-warning/10 to-warning/5">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 mb-2">
+              <Calendar className="h-5 w-5 text-warning" />
+              <div className="text-2xl font-bold">
+                {inventory.filter((i) => {
+                  const forecast = getForecastData(i.id);
+                  return typeof forecast.daysRemaining === "number" && forecast.daysRemaining <= 7;
+                }).length}
+              </div>
+            </div>
+            <div className="text-sm text-muted-foreground">Need Restock (7 days)</div>
+          </CardContent>
+        </Card>
+        <Card className="bg-gradient-to-br from-success/10 to-success/5">
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3 mb-2">
+              <Package className="h-5 w-5 text-success" />
+              <div className="text-2xl font-bold">{inventory.length}</div>
+            </div>
+            <div className="text-sm text-muted-foreground">Total Components</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {lowStockItems.length > 0 && (
+        <Alert variant="destructive">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            <strong>{lowStockItems.length} items</strong> are below minimum stock level
+          </AlertDescription>
+        </Alert>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="h-5 w-5" />
-            All Inventory Items
+            Inventory & Forecasting
           </CardTitle>
+          <CardDescription>Real-time stock levels with 30-day consumption forecasting</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Item</TableHead>
-                <TableHead>Current Stock</TableHead>
+                <TableHead>Current</TableHead>
+                <TableHead>Daily Usage</TableHead>
+                <TableHead>Days Left</TableHead>
                 <TableHead>Min Alert</TableHead>
                 <TableHead>Unit</TableHead>
-                <TableHead>Cost/Unit</TableHead>
+                <TableHead>Cost</TableHead>
                 <TableHead>Restock</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inventory?.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.name}</TableCell>
-                  <TableCell>
-                    <span className={Number(item.current_stock) <= Number(item.min_stock_alert) ? "text-red-600 font-bold" : ""}>
-                      {Number(item.current_stock).toFixed(1)}
-                    </span>
-                  </TableCell>
-                  <TableCell>{Number(item.min_stock_alert).toFixed(1)}</TableCell>
-                  <TableCell>{item.unit}</TableCell>
-                  <TableCell>Rs. {Number(item.cost_per_unit).toFixed(2)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        placeholder="Amount"
-                        className="w-24"
-                        value={restockAmounts[item.id] || ""}
-                        onChange={(e) =>
-                          setRestockAmounts({
-                            ...restockAmounts,
-                            [item.id]: parseFloat(e.target.value) || 0,
-                          })
-                        }
-                      />
-                      <Button
-                        size="sm"
-                        onClick={() => handleRestock(item.id, restockAmounts[item.id] || 0)}
-                        disabled={!restockAmounts[item.id] || restockAmounts[item.id] <= 0}
+              {inventory.map((item) => {
+                const forecast = getForecastData(item.id);
+                const isLowStock = item.current_stock <= item.min_stock_alert;
+                const daysNum = typeof forecast.daysRemaining === "number" ? forecast.daysRemaining : 999;
+
+                return (
+                  <TableRow key={item.id} className={isLowStock ? "bg-destructive/5" : ""}>
+                    <TableCell className="font-medium">
+                      {item.name}
+                      {isLowStock && (
+                        <Badge variant="destructive" className="ml-2">LOW</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <span className={isLowStock ? "text-destructive font-bold" : ""}>
+                        {item.current_stock}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        {forecast.trend === "increasing" ? (
+                          <TrendingUp className="h-4 w-4 text-warning" />
+                        ) : (
+                          <TrendingDown className="h-4 w-4 text-success" />
+                        )}
+                        {forecast.dailyAverage}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={daysNum <= 7 ? "destructive" : daysNum <= 14 ? "secondary" : "outline"}
                       >
-                        Add
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                        {forecast.daysRemaining} {typeof forecast.daysRemaining === "number" ? "d" : ""}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{item.min_stock_alert}</TableCell>
+                    <TableCell>{item.unit}</TableCell>
+                    <TableCell>Rs. {item.cost_per_unit}</TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Input
+                          type="number"
+                          placeholder="Amt"
+                          className="w-20"
+                          value={restockAmounts[item.id] || ""}
+                          onChange={(e) =>
+                            setRestockAmounts({
+                              ...restockAmounts,
+                              [item.id]: parseInt(e.target.value) || 0,
+                            })
+                          }
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => handleRestock(item.id, restockAmounts[item.id] || 0)}
+                          disabled={!restockAmounts[item.id] || restockAmounts[item.id] <= 0}
+                        >
+                          Add
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
