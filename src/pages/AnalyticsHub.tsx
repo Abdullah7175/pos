@@ -19,11 +19,19 @@ export default function AnalyticsHub() {
     queryKey: ["analytics-access", user?.id],
     queryFn: async () => {
       if (!user) return false;
-      const { data } = await supabase.rpc("has_role", {
+      
+      // Check if user has either manager or admin role
+      const { data: isManager } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
-      return data || false;
+      
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: user.id,
+        _role: "admin",
+      });
+      
+      return isManager || isAdmin;
     },
     enabled: !!user,
   });
