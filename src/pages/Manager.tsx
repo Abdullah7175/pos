@@ -46,12 +46,21 @@ export default function Manager() {
         return false;
       }
       console.log("Manager: Checking role for user:", user.id);
-      const { data, error } = await supabase.rpc("has_role", {
+      
+      // Check if user has either manager or admin role
+      const { data: isManager, error: managerError } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
-      console.log("Manager: Role check result:", data, error);
-      return data;
+      
+      const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", {
+        _user_id: user.id,
+        _role: "admin",
+      });
+      
+      const hasAccess = isManager || isAdmin;
+      console.log("Manager: Role check result:", { isManager, isAdmin, hasAccess });
+      return hasAccess;
     },
     enabled: !!user,
   });
