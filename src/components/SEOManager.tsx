@@ -8,9 +8,10 @@ interface SEOManagerProps {
   description?: string;
   keywords?: string[];
   ogImage?: string;
+  structuredData?: object;
 }
 
-export function SEOManager({ title, description, keywords, ogImage }: SEOManagerProps) {
+export function SEOManager({ title, description, keywords, ogImage, structuredData }: SEOManagerProps) {
   const location = useLocation();
   
   const { data: seoData } = useQuery({
@@ -26,13 +27,45 @@ export function SEOManager({ title, description, keywords, ogImage }: SEOManager
     },
   });
 
-  const pageTitle = title || seoData?.title || "FastBite Restaurant POS";
+  const pageTitle = title || seoData?.title || "FastBite POS - Inventor Design Studio | Enterprise Restaurant Management";
   const pageDescription =
     description ||
     seoData?.description ||
-    "Enterprise restaurant management system with POS, KDS, inventory, and multi-branch support";
-  const pageKeywords = keywords || seoData?.keywords || ["restaurant", "pos", "management", "fastbite"];
+    "Professional multi-branch restaurant POS system by Inventor Design Studio with comprehensive inventory, analytics, KDS, and customer loyalty management";
+  const pageKeywords = keywords || seoData?.keywords || ["restaurant pos", "inventor design studio", "fastbite", "kds", "inventory management", "multi-branch pos"];
   const pageImage = ogImage || seoData?.og_image || "/icon-512.png";
+  
+  // Default structured data for Organization
+  const defaultStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FastBite POS",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "creator": {
+      "@type": "Organization",
+      "name": "Inventor Design Studio",
+      "url": "https://yourdomain.com"
+    },
+    "description": pageDescription,
+    "featureList": [
+      "Point of Sale System",
+      "Kitchen Display System",
+      "Inventory Management",
+      "Multi-Branch Support",
+      "Customer Loyalty Program",
+      "Analytics & Reporting",
+      "Employee Management"
+    ]
+  };
+
+  const finalStructuredData = structuredData || defaultStructuredData;
+  const currentUrl = `https://yourdomain.com${location.pathname}`;
 
   return (
     <Helmet>
@@ -40,23 +73,35 @@ export function SEOManager({ title, description, keywords, ogImage }: SEOManager
       <meta name="description" content={pageDescription} />
       <meta name="keywords" content={pageKeywords.join(", ")} />
       
+      {/* Canonical URL */}
+      <link rel="canonical" href={seoData?.canonical_url || currentUrl} />
+      
       {/* Open Graph */}
       <meta property="og:title" content={pageTitle} />
       <meta property="og:description" content={pageDescription} />
       <meta property="og:image" content={pageImage} />
       <meta property="og:type" content="website" />
+      <meta property="og:url" content={currentUrl} />
+      <meta property="og:site_name" content="FastBite POS by Inventor Design Studio" />
       
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={pageTitle} />
       <meta name="twitter:description" content={pageDescription} />
       <meta name="twitter:image" content={pageImage} />
+      <meta name="twitter:creator" content="@InventorDesignStudio" />
       
-      {/* Robots */}
-      <meta name="robots" content={seoData?.robots_directive || "index, follow"} />
+      {/* Additional SEO */}
+      <meta name="robots" content={seoData?.robots_directive || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+      <meta name="author" content="Inventor Design Studio" />
+      <meta name="publisher" content="Inventor Design Studio" />
+      <meta name="language" content="English" />
+      <meta name="revisit-after" content="7 days" />
       
-      {/* Canonical */}
-      {seoData?.canonical_url && <link rel="canonical" href={seoData.canonical_url} />}
+      {/* Structured Data JSON-LD */}
+      <script type="application/ld+json">
+        {JSON.stringify(finalStructuredData)}
+      </script>
     </Helmet>
   );
 }

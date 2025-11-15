@@ -22,6 +22,7 @@ import idsLogo from "@/assets/ids-logo.png";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadges } from "@/components/RoleBadges";
+import { SEOManager } from "@/components/SEOManager";
 
 export default function Index() {
   const { user } = useAuth();
@@ -72,6 +73,42 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
+      <SEOManager 
+        title="FastBite POS - Inventor Design Studio | Restaurant Management System"
+        description="Professional multi-branch restaurant POS system by Inventor Design Studio. Complete solution with POS, KDS, inventory management, analytics, customer loyalty, and employee management."
+        keywords={["restaurant pos", "point of sale", "inventory management", "kds", "kitchen display", "multi-branch pos", "restaurant management", "inventor design studio", "fastbite"]}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "FastBite POS",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "creator": {
+            "@type": "Organization",
+            "name": "Inventor Design Studio",
+            "logo": "/icon-512.png",
+            "url": "https://yourdomain.com"
+          },
+          "description": "Professional multi-branch restaurant POS system with comprehensive inventory, analytics, KDS, and customer loyalty management",
+          "featureList": [
+            "Point of Sale System",
+            "Kitchen Display System (KDS)",
+            "Inventory Management",
+            "Multi-Branch Support",
+            "Customer Loyalty Program",
+            "Analytics & Reporting",
+            "Employee Management",
+            "QR Code Ordering",
+            "Delivery Management"
+          ],
+          "screenshot": "/icon-512.png"
+        }}
+      />
       <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
