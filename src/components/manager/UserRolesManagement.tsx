@@ -7,14 +7,18 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Shield, UserPlus, Trash2, Users } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Shield, UserPlus, Trash2, Users, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 
 export function UserRolesManagement() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isBulkDialogOpen, setIsBulkDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [selectedRole, setSelectedRole] = useState<"admin" | "manager" | "cashier">("cashier");
+  const [bulkRole, setBulkRole] = useState<"admin" | "manager" | "cashier">("cashier");
 
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ["users-with-roles"],
@@ -77,12 +81,56 @@ export function UserRolesManagement() {
     },
   });
 
+  const bulkAddRoleMutation = useMutation({
+    mutationFn: async ({ userIds, role }: { userIds: string[]; role: "admin" | "manager" | "cashier" }) => {
+      const inserts = userIds.map(userId => ({ user_id: userId, role: role as any }));
+      const { error } = await supabase
+        .from("user_roles")
+        .insert(inserts);
+      
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      toast.success(`Role assigned to ${variables.userIds.length} user(s) successfully`);
+      queryClient.invalidateQueries({ queryKey: ["users-with-roles"] });
+      setIsBulkDialogOpen(false);
+      setSelectedUserIds([]);
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to assign roles");
+    },
+  });
+
   const handleAddRole = () => {
     if (!selectedUserId) {
       toast.error("Please select a user");
       return;
     }
     addRoleMutation.mutate({ userId: selectedUserId, role: selectedRole });
+  };
+
+  const handleBulkAssign = () => {
+    if (selectedUserIds.length === 0) {
+      toast.error("Please select at least one user");
+      return;
+    }
+    bulkAddRoleMutation.mutate({ userIds: selectedUserIds, role: bulkRole });
+  };
+
+  const toggleUserSelection = (userId: string) => {
+    setSelectedUserIds(prev => 
+      prev.includes(userId) 
+        ? prev.filter(id => id !== userId)
+        : [...prev, userId]
+    );
+  };
+
+  const toggleAllUsers = () => {
+    if (selectedUserIds.length === users.length) {
+      setSelectedUserIds([]);
+    } else {
+      setSelectedUserIds(users.map(u => u.id));
+    }
   };
 
   return (
@@ -96,7 +144,44 @@ export function UserRolesManagement() {
               <CardDescription>Manage user permissions and access levels</CardDescription>
             </div>
           </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <div className="flex gap-2">
+            {selectedUserIds.length > 0 && (
+              <Dialog open={isBulkDialogOpen} onOpenChange={setIsBulkDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="secondary">
+                    <UsersRound className="h-4 w-4 mr-2" />
+                    Bulk Assign ({selectedUserIds.length})
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Bulk Assign Role</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <p className="text-sm text-muted-foreground">
+                      Assign the same role to {selectedUserIds.length} selected user(s)
+                    </p>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Select Role</label>
+                      <Select value={bulkRole} onValueChange={(value: any) => setBulkRole(value)}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="cashier">Cashier</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <Button onClick={handleBulkAssign} className="w-full" disabled={bulkAddRoleMutation.isPending}>
+                      {bulkAddRoleMutation.isPending ? "Assigning..." : `Assign ${bulkRole} to ${selectedUserIds.length} user(s)`}
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <UserPlus className="h-4 w-4 mr-2" />
@@ -142,6 +227,7 @@ export function UserRolesManagement() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
@@ -151,6 +237,12 @@ export function UserRolesManagement() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-12">
+                  <Checkbox
+                    checked={selectedUserIds.length === users.length && users.length > 0}
+                    onCheckedChange={toggleAllUsers}
+                  />
+                </TableHead>
                 <TableHead>Employee ID</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Roles</TableHead>
@@ -161,6 +253,12 @@ export function UserRolesManagement() {
             <TableBody>
               {users.map((user) => (
                 <TableRow key={user.id}>
+                  <TableCell>
+                    <Checkbox
+                      checked={selectedUserIds.includes(user.id)}
+                      onCheckedChange={() => toggleUserSelection(user.id)}
+                    />
+                  </TableCell>
                   <TableCell className="font-mono">{user.employee_id}</TableCell>
                   <TableCell className="font-medium">{user.full_name}</TableCell>
                   <TableCell>

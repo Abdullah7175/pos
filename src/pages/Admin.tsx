@@ -18,6 +18,8 @@ import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
 import { DataRetention } from "@/components/manager/DataRetention";
 import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
 import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
+import { RoleChangeAuditTrail } from "@/components/manager/RoleChangeAuditTrail";
+import { PermissionsMatrix } from "@/components/manager/PermissionsMatrix";
 import { SetupWizard } from "@/components/SetupWizard";
 import { useState, useEffect } from "react";
 
@@ -109,6 +111,9 @@ export default function Admin() {
           <Tabs defaultValue="kpi" className="w-full">
             <TabsList className="grid w-full grid-cols-3 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
               <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
+              <TabsTrigger value="user-roles">User Roles</TabsTrigger>
+              <TabsTrigger value="permissions">Permissions</TabsTrigger>
+              <TabsTrigger value="audit">Audit Trail</TabsTrigger>
               <TabsTrigger value="financial">Financial</TabsTrigger>
               <TabsTrigger value="tax">Tax Reports</TabsTrigger>
               <TabsTrigger value="feedback">Customer Feedback</TabsTrigger>
@@ -117,7 +122,6 @@ export default function Admin() {
               <TabsTrigger value="branches">Branches</TabsTrigger>
               <TabsTrigger value="employees">Employees</TabsTrigger>
               <TabsTrigger value="performance">Performance</TabsTrigger>
-              <TabsTrigger value="user-roles">User Roles</TabsTrigger>
               <TabsTrigger value="categories">Categories</TabsTrigger>
               <TabsTrigger value="security">Security</TabsTrigger>
               <TabsTrigger value="2fa">2FA</TabsTrigger>
@@ -126,6 +130,18 @@ export default function Admin() {
 
             <TabsContent value="kpi">
               <KPIDashboard />
+            </TabsContent>
+
+            <TabsContent value="user-roles">
+              <UserRolesManagement />
+            </TabsContent>
+
+            <TabsContent value="permissions">
+              <PermissionsMatrix />
+            </TabsContent>
+
+            <TabsContent value="audit">
+              <RoleChangeAuditTrail />
             </TabsContent>
 
             <TabsContent value="financial">
@@ -170,10 +186,6 @@ export default function Admin() {
 
             <TabsContent value="retention">
               <DataRetention />
-            </TabsContent>
-
-            <TabsContent value="user-roles">
-              <UserRolesManagement />
             </TabsContent>
 
             <TabsContent value="categories">

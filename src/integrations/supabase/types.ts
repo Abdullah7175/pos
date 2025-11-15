@@ -1739,6 +1739,39 @@ export type Database = {
           },
         ]
       }
+      role_change_audit: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string
+          id: string
+          notes: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          target_user_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by: string
+          id?: string
+          notes?: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          target_user_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string
+          id?: string
+          notes?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          target_user_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shift_schedules: {
         Row: {
           branch_id: string | null
