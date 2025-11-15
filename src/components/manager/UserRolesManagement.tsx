@@ -14,7 +14,7 @@ export function UserRolesManagement() {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [selectedRole, setSelectedRole] = useState<"manager" | "cashier">("cashier");
+  const [selectedRole, setSelectedRole] = useState<"admin" | "manager" | "cashier">("cashier");
 
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ["users-with-roles"],
@@ -40,7 +40,7 @@ export function UserRolesManagement() {
   });
 
   const addRoleMutation = useMutation({
-    mutationFn: async ({ userId, role }: { userId: string; role: "manager" | "cashier" }) => {
+    mutationFn: async ({ userId, role }: { userId: string; role: "admin" | "manager" | "cashier" }) => {
       const { error } = await supabase
         .from("user_roles")
         .insert({ user_id: userId, role: role as any });
@@ -59,7 +59,7 @@ export function UserRolesManagement() {
   });
 
   const removeRoleMutation = useMutation({
-    mutationFn: async ({ userId, role }: { userId: string; role: "manager" | "cashier" }) => {
+    mutationFn: async ({ userId, role }: { userId: string; role: "admin" | "manager" | "cashier" }) => {
       const { error } = await supabase
         .from("user_roles")
         .delete()
@@ -125,11 +125,12 @@ export function UserRolesManagement() {
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Select Role</label>
-                  <Select value={selectedRole} onValueChange={(v: "manager" | "cashier") => setSelectedRole(v)}>
+                  <Select value={selectedRole} onValueChange={(value: any) => setSelectedRole(value)}>
                     <SelectTrigger>
-                      <SelectValue />
+                      <SelectValue placeholder="Select role" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="admin">Admin</SelectItem>
                       <SelectItem value="manager">Manager</SelectItem>
                       <SelectItem value="cashier">Cashier</SelectItem>
                     </SelectContent>
@@ -165,7 +166,10 @@ export function UserRolesManagement() {
                   <TableCell>
                     <div className="flex gap-2">
                       {user.roles.map((role: string) => (
-                        <Badge key={role} variant={role === 'manager' ? 'default' : 'secondary'}>
+                        <Badge 
+                          key={role} 
+                          variant={role === 'admin' ? 'destructive' : role === 'manager' ? 'default' : 'secondary'}
+                        >
                           <Shield className="h-3 w-3 mr-1" />
                           {role}
                         </Badge>
@@ -182,7 +186,7 @@ export function UserRolesManagement() {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-2">
-                      {user.roles.map((role: "manager" | "cashier") => (
+                      {user.roles.map((role: "admin" | "manager" | "cashier") => (
                         <Button
                           key={role}
                           variant="destructive"
