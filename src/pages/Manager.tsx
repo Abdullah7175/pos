@@ -44,33 +44,25 @@ export default function Manager() {
   const { data: hasManagerRole, isLoading: roleLoading } = useQuery({
     queryKey: ["user-role", user?.id],
     queryFn: async () => {
-      if (!user) {
-        console.log("Manager: No user found");
-        return false;
-      }
-      console.log("Manager: Checking role for user:", user.id);
+      if (!user) return false;
       
       // Check if user has either manager or admin role
-      const { data: isManager, error: managerError } = await supabase.rpc("has_role", {
+      const { data: isManager } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
       
-      const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", {
+      const { data: isAdmin } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "admin",
       });
       
-      const hasAccess = isManager || isAdmin;
-      console.log("Manager: Role check result:", { isManager, isAdmin, hasAccess });
-      return hasAccess;
+      return isManager || isAdmin;
     },
     enabled: !!user,
   });
 
   const isLoading = authLoading || roleLoading;
-
-  console.log("Manager render:", { user: user?.id, hasManagerRole, isLoading, authLoading, roleLoading });
 
   if (isLoading) {
     return (
@@ -81,12 +73,10 @@ export default function Manager() {
   }
 
   if (!user) {
-    console.log("Manager: No user, redirecting to /auth");
     return <Navigate to="/auth" replace />;
   }
 
   if (!hasManagerRole) {
-    console.log("Manager: User has no manager role, redirecting to /");
     return <Navigate to="/" replace />;
   }
 

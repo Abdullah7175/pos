@@ -8,8 +8,6 @@ export const useSupportNotifications = (userId?: string) => {
   useEffect(() => {
     if (!userId) return;
 
-    console.log("Setting up support notifications for user:", userId);
-
     // Subscribe to new high-priority tickets
     const ticketChannel = supabase
       .channel("support-tickets-channel")
@@ -22,7 +20,6 @@ export const useSupportNotifications = (userId?: string) => {
           filter: `priority=in.(high,urgent)`,
         },
         (payload) => {
-          console.log("New urgent ticket:", payload);
           const ticket = payload.new as any;
           
           toast({
@@ -45,7 +42,6 @@ export const useSupportNotifications = (userId?: string) => {
         },
         (payload) => {
           const ticket = payload.new as any;
-          console.log("Ticket updated:", ticket);
           
           if (ticket.assigned_agent_id === userId && ticket.status === "open") {
             toast({
@@ -69,8 +65,6 @@ export const useSupportNotifications = (userId?: string) => {
           filter: `sender_type=eq.customer`,
         },
         (payload) => {
-          console.log("New customer message:", payload);
-          
           toast({
             title: "New Customer Message",
             description: "A customer has replied to a support ticket",
