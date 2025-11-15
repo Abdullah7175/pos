@@ -35,12 +35,34 @@ const Auth = () => {
     try {
       if (isLogin) {
         // Login
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data: authData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (error) throw error;
+
+        // Ensure profile exists and default role is assigned via trigger
+        const userId = authData.user?.id;
+        if (userId) {
+          const { data: existingProfile } = await supabase
+            .from("profiles")
+            .select("id")
+            .eq("id", userId)
+            .maybeSingle();
+
+          if (!existingProfile) {
+            const meta = authData.user?.user_metadata || {};
+            const fallbackEmp = `EMP${userId.slice(0, 8)}`;
+            await supabase.from("profiles").insert({
+              id: userId,
+              full_name: meta.full_name || "New Employee",
+              employee_id: meta.employee_id || fallbackEmp,
+              active: true,
+            } as any);
+            // handle_new_user_role trigger on profiles will assign manager if none exists, else cashier
+          }
+        }
 
         toast.success("Welcome back!");
         navigate("/");
