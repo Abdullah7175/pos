@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Clock } from "lucide-react";
+import { LiveChat } from "@/components/chat/LiveChat";
 
 export default function CustomerDisplay() {
   const { data: orders = [], refetch } = useQuery({
@@ -151,6 +152,9 @@ export default function CustomerDisplay() {
           </div>
         </div>
       )}
+
+      {/* Live Chat Support */}
+      <LiveChat senderType="customer" />
     </div>
   );
 }
