@@ -20,8 +20,12 @@ import reportsHero from "@/assets/reports-hero.jpg";
 import adminHero from "@/assets/admin-hero.jpg";
 import idsLogo from "@/assets/ids-logo.png";
 import { Footer } from "@/components/Footer";
+import { useAuth } from "@/hooks/useAuth";
+import { RoleBadges } from "@/components/RoleBadges";
 
 export default function Index() {
+  const { user } = useAuth();
+
   const features = [
     {
       icon: ShoppingCart,
@@ -77,16 +81,24 @@ export default function Index() {
               <p className="text-xs text-muted-foreground">by IDS Inventor Design Studio</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline">
-              <Link to="/auth">Login</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link to="/admin">Admin</Link>
-            </Button>
-            <Button asChild>
-              <Link to="/manager">Dashboard</Link>
-            </Button>
+          <div className="flex items-center gap-3">
+            {user && <RoleBadges userId={user.id} />}
+            <div className="flex gap-2">
+              {!user ? (
+                <Button asChild variant="outline">
+                  <Link to="/auth">Login</Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild variant="outline">
+                    <Link to="/admin">Admin</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link to="/manager">Dashboard</Link>
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </header>
