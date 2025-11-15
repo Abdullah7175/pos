@@ -36,20 +36,29 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
 
 export default function Manager() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
-  const { data: hasManagerRole, isLoading } = useQuery({
+  const { data: hasManagerRole, isLoading: roleLoading } = useQuery({
     queryKey: ["user-role", user?.id],
     queryFn: async () => {
-      if (!user) return false;
-      const { data } = await supabase.rpc("has_role", {
+      if (!user) {
+        console.log("Manager: No user found");
+        return false;
+      }
+      console.log("Manager: Checking role for user:", user.id);
+      const { data, error } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
+      console.log("Manager: Role check result:", data, error);
       return data;
     },
     enabled: !!user,
   });
+
+  const isLoading = authLoading || roleLoading;
+
+  console.log("Manager render:", { user: user?.id, hasManagerRole, isLoading, authLoading, roleLoading });
 
   if (isLoading) {
     return (
@@ -59,7 +68,13 @@ export default function Manager() {
     );
   }
 
-  if (!user || !hasManagerRole) {
+  if (!user) {
+    console.log("Manager: No user, redirecting to /auth");
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (!hasManagerRole) {
+    console.log("Manager: User has no manager role, redirecting to /");
     return <Navigate to="/" replace />;
   }
 

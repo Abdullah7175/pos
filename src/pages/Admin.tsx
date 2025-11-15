@@ -20,20 +20,29 @@ import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
 import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 
 export default function Admin() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
-  const { data: hasManagerRole, isLoading } = useQuery({
+  const { data: hasManagerRole, isLoading: roleLoading } = useQuery({
     queryKey: ["admin-role", user?.id],
     queryFn: async () => {
-      if (!user) return false;
-      const { data } = await supabase.rpc("has_role", {
+      if (!user) {
+        console.log("Admin: No user found");
+        return false;
+      }
+      console.log("Admin: Checking role for user:", user.id);
+      const { data, error } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
+      console.log("Admin: Role check result:", data, error);
       return data;
     },
     enabled: !!user,
   });
+
+  const isLoading = authLoading || roleLoading;
+
+  console.log("Admin render:", { user: user?.id, hasManagerRole, isLoading, authLoading, roleLoading });
 
   if (isLoading) {
     return (
@@ -43,7 +52,13 @@ export default function Admin() {
     );
   }
 
-  if (!user || !hasManagerRole) {
+  if (!user) {
+    console.log("Admin: No user, redirecting to /auth");
+    return <Navigate to="/auth" replace />;
+  }
+
+  if (!hasManagerRole) {
+    console.log("Admin: User has no manager role, redirecting to /");
     return <Navigate to="/" replace />;
   }
 
