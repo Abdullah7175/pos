@@ -17,13 +17,15 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'robots.txt'],
       manifest: {
-        name: 'Restaurant POS Pro',
-        short_name: 'POS Pro',
-        description: 'Enterprise Restaurant Management System',
+        name: 'FastBite POS - Inventor Design Studio',
+        short_name: 'FastBite POS',
+        description: 'Enterprise Restaurant Management System by Inventor Design Studio',
         theme_color: '#DB2777',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
+        start_url: '/',
+        scope: '/',
         icons: [
           {
             src: '/icon-192.png',
