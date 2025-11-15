@@ -389,10 +389,10 @@ const POS = () => {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Menu Grid */}
         <div className="flex-1 overflow-hidden flex flex-col bg-muted/30">
-          <div className="p-4 space-y-4 overflow-auto">
+          <div className="p-2 md:p-4 space-y-2 md:space-y-4 overflow-auto">
             <VoiceOrdering onItemDetected={handleVoiceItemDetected} />
             <PushNotifications />
             <SmartRecommendations onSelectItem={handleItemSelect} />
@@ -401,7 +401,7 @@ const POS = () => {
         </div>
 
         {/* Order Panel */}
-        <div className="w-96 border-l">
+        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l max-h-[40vh] lg:max-h-none">
           <OrderPanel
             items={orderItems}
             onRemoveItem={handleRemoveItem}
@@ -413,7 +413,7 @@ const POS = () => {
 
       {/* Checkout Dialog */}
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Complete Order</DialogTitle>
             <DialogDescription>

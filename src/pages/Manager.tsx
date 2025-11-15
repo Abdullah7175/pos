@@ -110,9 +110,10 @@ export default function Manager() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="kpi" className="w-full space-y-6">
-          <TabsList className="inline-flex h-auto w-full flex-wrap gap-2 bg-card/50 backdrop-blur-sm p-2 rounded-2xl border shadow-lg">
+      <div className="container-responsive py-4 md:py-6 lg:py-8">
+        <Tabs defaultValue="kpi" className="w-full space-y-4 md:space-y-6">
+          <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 scrollbar-hide">
+            <TabsList className="inline-flex h-auto w-full min-w-max md:flex-wrap gap-1.5 md:gap-2 bg-card/50 backdrop-blur-sm p-1.5 md:p-2 rounded-xl md:rounded-2xl border shadow-lg">
             <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
@@ -144,7 +145,8 @@ export default function Manager() {
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="2fa">2FA</TabsTrigger>
             <TabsTrigger value="retention">Data Retention</TabsTrigger>
-          </TabsList>
+            </TabsList>
+          </div>
 
           <TabsContent value="kpi" className="space-y-6">
             <ModernKPIDashboard />

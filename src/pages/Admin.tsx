@@ -87,14 +87,14 @@ export default function Admin() {
       <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
         <div className="relative border-b bg-gradient-primary overflow-hidden">
           <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
-          <div className="container relative mx-auto px-4 py-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-sm shadow-glow">
-                <Shield className="h-8 w-8 text-white" />
+          <div className="container-responsive py-4 md:py-6 lg:py-8">
+            <div className="flex items-center gap-2 md:gap-4">
+              <div className="p-2 md:p-3 rounded-xl md:rounded-2xl bg-white/20 backdrop-blur-sm shadow-glow">
+                <Shield className="h-6 w-6 md:h-8 md:w-8 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-white">Admin Control Panel</h1>
-                <p className="text-white/90 mt-1">System-wide configuration and management</p>
+                <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-white">Admin Control Panel</h1>
+                <p className="text-sm md:text-base text-white/90 mt-0.5 md:mt-1">System-wide configuration and management</p>
               </div>
             </div>
           </div>

@@ -110,30 +110,30 @@ export default function Index() {
         }}
       />
       <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={idsLogo} alt="IDS Logo" className="h-10" />
-            <div>
-              <h1 className="text-xl font-bold text-foreground">Restaurant POS Pro</h1>
-              <p className="text-xs text-muted-foreground">by IDS Inventor Design Studio</p>
+        <div className="container-responsive py-3 md:py-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+            <img src={idsLogo} alt="IDS Logo" className="h-8 md:h-10 flex-shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-sm md:text-xl font-bold text-foreground truncate">Restaurant POS Pro</h1>
+              <p className="text-xs text-muted-foreground hidden sm:block">by IDS Inventor Design Studio</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            {user && <RoleBadges userId={user.id} />}
-            <div className="flex gap-2">
+          <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+            {user && <div className="hidden lg:block"><RoleBadges userId={user.id} /></div>}
+            <div className="flex gap-1 md:gap-2">
               {!user ? (
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" size="sm" className="md:h-10">
                   <Link to="/auth">Login</Link>
                 </Button>
               ) : (
                 <>
-                  <Button asChild variant="outline">
+                  <Button asChild variant="outline" size="sm" className="hidden md:flex md:h-10">
                     <Link to="/time-clock">Time Clock</Link>
                   </Button>
-                  <Button asChild variant="outline">
+                  <Button asChild variant="outline" size="sm" className="hidden sm:flex md:h-10">
                     <Link to="/admin">Admin</Link>
                   </Button>
-                  <Button asChild>
+                  <Button asChild size="sm" className="md:h-10">
                     <Link to="/manager">Dashboard</Link>
                   </Button>
                 </>
@@ -143,25 +143,25 @@ export default function Index() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-12">
-        <section className="text-center mb-16 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-          <Badge variant="secondary" className="mb-4">
+      <main className="container-responsive py-8 md:py-12">
+        <section className="text-center mb-12 md:mb-16 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+          <Badge variant="secondary" className="mb-3 md:mb-4 text-xs md:text-sm">
             Production Ready • Enterprise Scale
           </Badge>
-          <h2 className="text-5xl font-bold mb-4 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-3 md:mb-4 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent px-4">
             Complete Restaurant Management
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+          <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto mb-6 md:mb-8 px-4">
             Multi-branch POS system with real-time inventory, customer loyalty, bulk ordering, and comprehensive analytics
           </p>
-          <div className="flex gap-4 justify-center">
-            <Button asChild size="lg" className="text-lg">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center px-4">
+            <Button asChild size="lg" className="text-base md:text-lg w-full sm:w-auto">
               <Link to="/pos">
-                <ShoppingCart className="mr-2 h-5 w-5" />
+                <ShoppingCart className="mr-2 h-4 w-4 md:h-5 md:w-5" />
                 Launch POS
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="text-lg">
+            <Button asChild variant="outline" size="lg" className="text-base md:text-lg w-full sm:w-auto">
               <Link to="/display">
                 Customer Display
               </Link>
@@ -169,7 +169,7 @@ export default function Index() {
           </div>
         </section>
 
-        <section className="grid md:grid-cols-2 gap-8 mb-16">
+        <section className="grid sm:grid-cols-2 gap-4 md:gap-6 lg:gap-8 mb-12 md:mb-16">
           {features.map((feature, idx) => (
             <Card 
               key={feature.title} 
@@ -203,9 +203,9 @@ export default function Index() {
           ))}
         </section>
 
-        <section className="mb-16">
-          <h3 className="text-3xl font-bold text-center mb-8">Enterprise Capabilities</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <section className="mb-12 md:mb-16">
+          <h3 className="text-2xl md:text-3xl font-bold text-center mb-6 md:mb-8">Enterprise Capabilities</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
             {capabilities.map((cap, idx) => (
               <Card 
                 key={cap.label}
@@ -222,9 +222,9 @@ export default function Index() {
           </div>
         </section>
 
-        <section className="mb-16">
-          <h3 className="text-3xl font-bold text-center mb-8">Customer Experience</h3>
-          <div className="grid md:grid-cols-3 gap-6">
+        <section className="mb-12 md:mb-16">
+          <h3 className="text-2xl md:text-3xl font-bold text-center mb-6 md:mb-8">Customer Experience</h3>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             <Link to="/customer">
               <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden cursor-pointer h-full">
                 <img
@@ -284,7 +284,7 @@ export default function Index() {
           </div>
         </section>
 
-        <section className="grid md:grid-cols-4 gap-4 mb-16">
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-12 md:mb-16">
           <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
             <CardContent className="pt-6">
               <div className="text-3xl font-bold text-primary mb-1">100+</div>
@@ -311,18 +311,18 @@ export default function Index() {
           </Card>
         </section>
 
-        <section className="text-center py-12 px-4 rounded-2xl bg-gradient-to-r from-primary via-accent to-primary">
-          <h3 className="text-3xl font-bold text-primary-foreground mb-4">
+        <section className="text-center py-8 md:py-12 px-4 rounded-xl md:rounded-2xl bg-gradient-to-r from-primary via-accent to-primary">
+          <h3 className="text-2xl md:text-3xl font-bold text-primary-foreground mb-3 md:mb-4">
             Ready to Transform Your Operations?
           </h3>
-          <p className="text-primary-foreground/90 mb-6 max-w-2xl mx-auto">
+          <p className="text-sm md:text-base text-primary-foreground/90 mb-4 md:mb-6 max-w-2xl mx-auto">
             Start managing your restaurant chain with powerful tools for POS, inventory, reporting, and customer engagement
           </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <Button asChild size="lg" variant="secondary">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
+            <Button asChild size="lg" variant="secondary" className="w-full sm:w-auto">
               <Link to="/auth">Get Started</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="bg-background/10 border-primary-foreground/20 text-primary-foreground hover:bg-background/20">
+            <Button asChild size="lg" variant="outline" className="bg-background/10 border-primary-foreground/20 text-primary-foreground hover:bg-background/20 w-full sm:w-auto">
               <Link to="/manager">View Demo</Link>
             </Button>
           </div>
