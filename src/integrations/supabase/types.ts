@@ -714,6 +714,60 @@ export type Database = {
           },
         ]
       }
+      employee_attendance: {
+        Row: {
+          branch_id: string | null
+          clock_in: string
+          clock_out: string | null
+          created_at: string | null
+          device_ip: string | null
+          employee_id: string
+          id: string
+          notes: string | null
+          photo_url: string | null
+          total_hours: number | null
+        }
+        Insert: {
+          branch_id?: string | null
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string | null
+          device_ip?: string | null
+          employee_id: string
+          id?: string
+          notes?: string | null
+          photo_url?: string | null
+          total_hours?: number | null
+        }
+        Update: {
+          branch_id?: string | null
+          clock_in?: string
+          clock_out?: string | null
+          created_at?: string | null
+          device_ip?: string | null
+          employee_id?: string
+          id?: string
+          notes?: string | null
+          photo_url?: string | null
+          total_hours?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_attendance_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_attendance_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       employee_shifts: {
         Row: {
           branch_id: string | null

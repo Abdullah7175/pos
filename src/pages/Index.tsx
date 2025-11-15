@@ -91,6 +91,9 @@ export default function Index() {
               ) : (
                 <>
                   <Button asChild variant="outline">
+                    <Link to="/time-clock">Time Clock</Link>
+                  </Button>
+                  <Button asChild variant="outline">
                     <Link to="/admin">Admin</Link>
                   </Button>
                   <Button asChild>
