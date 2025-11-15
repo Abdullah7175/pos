@@ -49,24 +49,17 @@ export default function Admin() {
   const { data: hasAdminRole, isLoading: roleLoading } = useQuery({
     queryKey: ["admin-role", user?.id],
     queryFn: async () => {
-      if (!user) {
-        console.log("Admin: No user found");
-        return false;
-      }
-      console.log("Admin: Checking role for user:", user.id);
-      const { data, error } = await supabase.rpc("has_role", {
+      if (!user) return false;
+      const { data } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "admin",
       });
-      console.log("Admin: Role check result:", data, error);
       return data;
     },
     enabled: !!user,
   });
 
   const isLoading = authLoading || roleLoading;
-
-  console.log("Admin render:", { user: user?.id, hasAdminRole, isLoading, authLoading, roleLoading });
 
   if (isLoading) {
     return (
@@ -77,12 +70,10 @@ export default function Admin() {
   }
 
   if (!user) {
-    console.log("Admin: No user, redirecting to /auth");
     return <Navigate to="/auth" replace />;
   }
 
   if (!hasAdminRole) {
-    console.log("Admin: User has no admin role, redirecting to /");
     return <Navigate to="/" replace />;
   }
 
