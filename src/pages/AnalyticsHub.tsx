@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { BarChart3, Download, TrendingUp, DollarSign, Package, Users } from "lucide-react";
 import { format, subDays } from "date-fns";
+import { StaffPerformance } from "@/components/manager/StaffPerformance";
 
 export default function AnalyticsHub() {
   const { user, loading: authLoading } = useAuth();
@@ -266,15 +267,7 @@ export default function AnalyticsHub() {
           </TabsContent>
 
           <TabsContent value="staff">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="text-center py-12 text-muted-foreground">
-                  <Users className="h-12 w-12 mx-auto mb-4" />
-                  <p>Staff performance analytics will be displayed here.</p>
-                  <p className="text-sm">Track sales per employee, attendance, and productivity metrics.</p>
-                </div>
-              </CardContent>
-            </Card>
+            <StaffPerformance />
           </TabsContent>
 
           <TabsContent value="financial">

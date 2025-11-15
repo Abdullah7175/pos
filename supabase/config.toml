@@ -1,1 +1,10 @@
 project_id = "huosoamakzlyrftxufpo"
+
+[functions.support-bot]
+verify_jwt = false
+
+[functions.generate-seo]
+verify_jwt = true
+
+[functions.generate-payroll]
+verify_jwt = true

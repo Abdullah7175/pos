@@ -85,6 +85,7 @@ export default function PayrollDashboard() {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Success", description: "Payroll approved successfully" });
+      window.location.reload();
     }
   };
 
@@ -98,6 +99,32 @@ export default function PayrollDashboard() {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Success", description: "Payroll marked as paid" });
+      window.location.reload();
+    }
+  };
+
+  const handleGeneratePayroll = async () => {
+    const periodStart = format(new Date(new Date().getFullYear(), new Date().getMonth(), 1), "yyyy-MM-dd");
+    const periodEnd = format(new Date(), "yyyy-MM-dd");
+    
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-payroll", {
+        body: { periodStart, periodEnd, hourlyRate: 300 }
+      });
+      
+      if (error) throw error;
+      
+      toast({ 
+        title: "Success", 
+        description: `Generated ${data.count} payroll records` 
+      });
+      window.location.reload();
+    } catch (error: any) {
+      toast({ 
+        title: "Error", 
+        description: error.message, 
+        variant: "destructive" 
+      });
     }
   };
 
@@ -179,7 +206,21 @@ export default function PayrollDashboard() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Payroll Records</CardTitle>
-              <Button>
+              <Button onClick={async () => {
+                const periodStart = format(new Date(new Date().getFullYear(), new Date().getMonth(), 1), "yyyy-MM-dd");
+                const periodEnd = format(new Date(), "yyyy-MM-dd");
+                
+                const { data, error } = await supabase.functions.invoke("generate-payroll", {
+                  body: { periodStart, periodEnd, hourlyRate: 300 }
+                });
+                
+                 if (error) {
+                  toast({ title: "Error", description: error.message, variant: "destructive" });
+                } else {
+                  toast({ title: "Success", description: `Generated ${data.count} payroll records` });
+                  window.location.reload();
+                }
+              }}>
                 <FileText className="mr-2 h-4 w-4" />
                 Generate Payroll
               </Button>

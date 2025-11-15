@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
+import { useSupportNotifications } from "@/hooks/useSupportNotifications";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AISupportChat } from "@/components/support/AISupportChat";
 import { Headphones, MessageSquare, Clock, CheckCircle, AlertCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function SupportPortal() {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  useSupportNotifications(user?.id);
   const [selectedTicket, setSelectedTicket] = useState<any>(null);
   const [newMessage, setNewMessage] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -293,37 +296,7 @@ export default function SupportPortal() {
             </CardHeader>
             <CardContent>
               {selectedTicket ? (
-                <>
-                  <div className="space-y-4 mb-4 max-h-[400px] overflow-y-auto">
-                    <div className="p-3 bg-muted rounded-lg">
-                      <div className="text-sm font-medium mb-2">Initial Message</div>
-                      <div className="text-sm">{selectedTicket.description}</div>
-                    </div>
-                    {messages?.map((msg: any) => (
-                      <div
-                        key={msg.id}
-                        className={`p-3 rounded-lg ${
-                          msg.sender_type === "agent" ? "bg-primary/10 ml-8" : "bg-muted mr-8"
-                        }`}
-                      >
-                        <div className="text-xs text-muted-foreground mb-1">
-                          {msg.sender_type === "agent" ? "You" : selectedTicket.customer_name} •{" "}
-                          {format(new Date(msg.created_at), "MMM d, HH:mm")}
-                        </div>
-                        <div className="text-sm">{msg.message}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <Textarea
-                      placeholder="Type your response..."
-                      value={newMessage}
-                      onChange={(e) => setNewMessage(e.target.value)}
-                      rows={3}
-                    />
-                    <Button onClick={handleSendMessage}>Send</Button>
-                  </div>
-                </>
+                <AISupportChat ticketId={selectedTicket.id} onNewMessage={() => refetch()} />
               ) : (
                 <div className="text-center py-12 text-muted-foreground">
                   Select a ticket to view conversation

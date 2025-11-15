@@ -20,6 +20,7 @@ import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
 import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 import { RoleChangeAuditTrail } from "@/components/manager/RoleChangeAuditTrail";
 import { PermissionsMatrix } from "@/components/manager/PermissionsMatrix";
+import { SEOMetadataManager } from "@/components/manager/SEOMetadataManager";
 import { SetupWizard } from "@/components/SetupWizard";
 import { useState, useEffect } from "react";
 
@@ -124,6 +125,7 @@ export default function Admin() {
               <TabsTrigger value="employees">Employees</TabsTrigger>
               <TabsTrigger value="performance">Performance</TabsTrigger>
               <TabsTrigger value="categories">Categories</TabsTrigger>
+              <TabsTrigger value="seo">SEO Manager</TabsTrigger>
               <TabsTrigger value="security">Security</TabsTrigger>
               <TabsTrigger value="2fa">2FA</TabsTrigger>
               <TabsTrigger value="retention">Data Retention</TabsTrigger>
@@ -191,6 +193,10 @@ export default function Admin() {
 
             <TabsContent value="categories">
               <CategoriesCRUD />
+            </TabsContent>
+
+            <TabsContent value="seo">
+              <SEOMetadataManager />
             </TabsContent>
           </Tabs>
         </div>
