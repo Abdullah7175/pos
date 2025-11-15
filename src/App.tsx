@@ -13,6 +13,7 @@ import CustomerDisplay from "./pages/CustomerDisplay";
 import CustomerApp from "./pages/CustomerApp";
 import MenuBoard from "./pages/MenuBoard";
 import QROrdering from "./pages/QROrdering";
+import TimeClock from "./pages/TimeClock";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/customer" element={<CustomerApp />} />
           <Route path="/menu-board" element={<MenuBoard />} />
           <Route path="/qr-order" element={<QROrdering />} />
+          <Route path="/time-clock" element={<TimeClock />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
