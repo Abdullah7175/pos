@@ -113,6 +113,33 @@ export type Database = {
         }
         Relationships: []
       }
+      blogs: {
+        Row: {
+          id: string
+          title: string
+          content: string
+          topic: string
+          created_at: string | null
+          published: boolean
+        }
+        Insert: {
+          id?: string
+          title: string
+          content: string
+          topic: string
+          created_at?: string | null
+          published: boolean
+        }
+        Update: {
+          id?: string
+          title?: string
+          content?: string
+          topic?: string
+          created_at?: string | null
+          published?: boolean
+        }
+        Relationships: []
+      }
       bulk_order_items: {
         Row: {
           bulk_order_id: string | null

@@ -21,6 +21,7 @@ const TimeClock = lazy(() => import("./pages/TimeClock"));
 const PayrollDashboard = lazy(() => import("./pages/PayrollDashboard"));
 const SupportPortal = lazy(() => import("./pages/SupportPortal"));
 const AnalyticsHub = lazy(() => import("./pages/AnalyticsHub"));
+const Blog = lazy(() => import("./pages/Blog"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -58,6 +59,7 @@ const App = () => (
               <Route path="/hr/payroll" element={<PayrollDashboard />} />
               <Route path="/support-portal" element={<SupportPortal />} />
               <Route path="/analytics-hub" element={<AnalyticsHub />} />
+              <Route path="/blog" element={<Blog />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
