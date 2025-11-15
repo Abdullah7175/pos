@@ -17,7 +17,6 @@ import { useToast } from "@/hooks/use-toast";
 export default function SupportPortal() {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
-  useSupportNotifications(user?.id);
   const [selectedTicket, setSelectedTicket] = useState<any>(null);
   const [newMessage, setNewMessage] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -26,11 +25,19 @@ export default function SupportPortal() {
     queryKey: ["support-access", user?.id],
     queryFn: async () => {
       if (!user) return false;
-      const { data } = await supabase.rpc("has_role", {
+      
+      // Check if user has either manager or admin role
+      const { data: isManager } = await supabase.rpc("has_role", {
         _user_id: user.id,
         _role: "manager",
       });
-      return data || false;
+      
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: user.id,
+        _role: "admin",
+      });
+      
+      return isManager || isAdmin;
     },
     enabled: !!user,
   });
@@ -86,6 +93,9 @@ export default function SupportPortal() {
     },
     enabled: !!user && hasAccess,
   });
+
+  // Only set up realtime notifications if user has access
+  useSupportNotifications(hasAccess ? user?.id : undefined);
 
   const handleSendMessage = async () => {
     if (!selectedTicket || !newMessage.trim()) return;
