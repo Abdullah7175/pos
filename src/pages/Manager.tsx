@@ -26,6 +26,7 @@ import { SupplierManagement } from "@/components/manager/SupplierManagement";
 import { ShiftScheduling } from "@/components/manager/ShiftScheduling";
 import { TaxReports } from "@/components/manager/TaxReports";
 import { KPIDashboard } from "@/components/manager/KPIDashboard";
+import { ModernKPIDashboard } from "@/components/manager/ModernKPIDashboard";
 import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
 import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
 import { DataRetention } from "@/components/manager/DataRetention";
@@ -33,7 +34,7 @@ import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
 import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2 } from "lucide-react";
+import { Loader2, BarChart3 } from "lucide-react";
 
 export default function Manager() {
   const { user, loading: authLoading } = useAuth();
@@ -88,16 +89,25 @@ export default function Manager() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold text-foreground">Manager Dashboard</h1>
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
+      <div className="relative border-b bg-gradient-primary overflow-hidden">
+        <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
+        <div className="container relative mx-auto px-4 py-8">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-sm shadow-lg">
+              <BarChart3 className="h-8 w-8 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-white">Manager Dashboard</h1>
+              <p className="text-white/90 mt-1">Operational control center</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-6">
-        <Tabs defaultValue="kpi" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
+      <div className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="kpi" className="w-full space-y-6">
+          <TabsList className="inline-flex h-auto w-full flex-wrap gap-2 bg-card/50 backdrop-blur-sm p-2 rounded-2xl border shadow-lg">
             <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
@@ -130,8 +140,8 @@ export default function Manager() {
             <TabsTrigger value="retention">Data Retention</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="kpi">
-            <KPIDashboard />
+          <TabsContent value="kpi" className="space-y-6">
+            <ModernKPIDashboard />
           </TabsContent>
 
           <TabsContent value="analytics">

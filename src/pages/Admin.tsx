@@ -11,7 +11,7 @@ import { BranchManagement } from "@/components/manager/BranchManagement";
 import { EmployeeManagement } from "@/components/manager/EmployeeManagement";
 import { EmployeeAnalytics } from "@/components/manager/EmployeeAnalytics";
 import { TaxReports } from "@/components/manager/TaxReports";
-import { KPIDashboard } from "@/components/manager/KPIDashboard";
+import { ModernKPIDashboard } from "@/components/manager/ModernKPIDashboard";
 import { FinancialReports } from "@/components/manager/FinancialReports";
 import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
 import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
@@ -92,24 +92,25 @@ export default function Admin() {
         onComplete={() => setShowSetupWizard(false)} 
       />
       
-      <div className="min-h-screen bg-background">
-        <div className="border-b bg-gradient-to-r from-primary via-accent to-secondary">
-          <div className="container mx-auto px-4 py-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-white rounded-full p-3">
-                <Shield className="h-8 w-8 text-primary" />
+      <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
+        <div className="relative border-b bg-gradient-primary overflow-hidden">
+          <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
+          <div className="container relative mx-auto px-4 py-8">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-sm shadow-glow">
+                <Shield className="h-8 w-8 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-primary-foreground">Admin Control Panel</h1>
-                <p className="text-primary-foreground/90">System-wide configuration and management</p>
+                <h1 className="text-3xl font-bold text-white">Admin Control Panel</h1>
+                <p className="text-white/90 mt-1">System-wide configuration and management</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-6">
-          <Tabs defaultValue="kpi" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 lg:grid-cols-8 mb-6 h-auto flex-wrap gap-1">
+        <div className="container mx-auto px-4 py-8">
+          <Tabs defaultValue="kpi" className="w-full space-y-6">
+            <TabsList className="inline-flex h-auto w-full flex-wrap gap-2 bg-card/50 backdrop-blur-sm p-2 rounded-2xl border shadow-lg">
               <TabsTrigger value="kpi">KPI Dashboard</TabsTrigger>
               <TabsTrigger value="user-roles">User Roles</TabsTrigger>
               <TabsTrigger value="permissions">Permissions</TabsTrigger>
@@ -128,8 +129,8 @@ export default function Admin() {
               <TabsTrigger value="retention">Data Retention</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="kpi">
-              <KPIDashboard />
+            <TabsContent value="kpi" className="space-y-6">
+              <ModernKPIDashboard />
             </TabsContent>
 
             <TabsContent value="user-roles">

@@ -55,6 +55,13 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        chart: {
+          "1": "hsl(var(--chart-1))",
+          "2": "hsl(var(--chart-2))",
+          "3": "hsl(var(--chart-3))",
+          "4": "hsl(var(--chart-4))",
+          "5": "hsl(var(--chart-5))",
+        },
         kds: {
           pending: "hsl(var(--kds-pending))",
           preparing: "hsl(var(--kds-preparing))",
@@ -66,6 +73,14 @@ export default {
           drivethru: "hsl(var(--order-drivethru))",
           delivery: "hsl(var(--order-delivery))",
         },
+      },
+      backgroundImage: {
+        'gradient-primary': 'linear-gradient(135deg, hsl(271 91% 65%) 0%, hsl(280 100% 70%) 100%)',
+        'gradient-success': 'linear-gradient(135deg, hsl(142 76% 36%) 0%, hsl(142 76% 46%) 100%)',
+        'gradient-warning': 'linear-gradient(135deg, hsl(24 95% 53%) 0%, hsl(43 74% 66%) 100%)',
+      },
+      boxShadow: {
+        'glow': '0 0 20px hsl(271 91% 65% / 0.3)',
       },
       borderRadius: {
         lg: "var(--radius)",
