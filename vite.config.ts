@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
         name: 'FastBite POS - Inventor Design Studio',
         short_name: 'FastBite POS',
         description: 'Enterprise Restaurant Management System by Inventor Design Studio',
-        theme_color: '#DB2777',
+        theme_color: '#FFFF00',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',

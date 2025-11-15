@@ -75,12 +75,12 @@ export default {
         },
       },
       backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, hsl(271 91% 65%) 0%, hsl(280 100% 70%) 100%)',
+        'gradient-primary': 'linear-gradient(135deg, hsl(60 100% 50%) 0%, hsl(60 100% 70%) 100%)',
         'gradient-success': 'linear-gradient(135deg, hsl(142 76% 36%) 0%, hsl(142 76% 46%) 100%)',
         'gradient-warning': 'linear-gradient(135deg, hsl(24 95% 53%) 0%, hsl(43 74% 66%) 100%)',
       },
       boxShadow: {
-        'glow': '0 0 20px hsl(271 91% 65% / 0.3)',
+        'glow': '0 0 20px hsl(60 100% 50% / 0.3)',
       },
       borderRadius: {
         lg: "var(--radius)",
