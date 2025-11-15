@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShoppingCart, Plus, Minus, Star } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { LiveChat } from "@/components/chat/LiveChat";
 
 export default function CustomerApp() {
   const { toast } = useToast();
@@ -157,6 +158,9 @@ export default function CustomerApp() {
           </Button>
         </div>
       )}
+
+      {/* Live Chat Support */}
+      <LiveChat senderType="customer" />
     </div>
   );
 }

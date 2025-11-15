@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Shield, Copy, Check, AlertTriangle, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { QRCodeSVG } from "qrcode.react";
 
 export function TwoFactorAuth() {
   const { user } = useAuth();
@@ -201,18 +202,20 @@ export function TwoFactorAuth() {
                       <p className="text-sm text-muted-foreground mb-3">
                         Open your authenticator app and scan this QR code:
                       </p>
-                      <div className="flex justify-center p-4 bg-white border rounded-lg">
-                        {/* In production, use a QR code library to generate actual QR code */}
+                      <div className="flex flex-col items-center gap-4 p-4 bg-white border rounded-lg">
+                        <QRCodeSVG
+                          value={qrCodeUrl}
+                          size={200}
+                          level="H"
+                          includeMargin={true}
+                        />
                         <div className="text-center">
-                          <div className="w-48 h-48 bg-gray-100 flex items-center justify-center rounded border-2 border-dashed">
-                            <div className="text-xs text-muted-foreground px-4">
-                              QR Code<br/>
-                              <span className="text-[10px]">Use QR library in production</span>
-                            </div>
-                          </div>
-                          <p className="text-xs mt-2 text-muted-foreground">
-                            Or manually enter: {secret}
+                          <p className="text-xs text-muted-foreground">
+                            Or manually enter this secret:
                           </p>
+                          <code className="text-xs bg-muted px-2 py-1 rounded mt-1 inline-block font-mono">
+                            {secret}
+                          </code>
                         </div>
                       </div>
                     </div>
