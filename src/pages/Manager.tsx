@@ -29,6 +29,8 @@ import { KPIDashboard } from "@/components/manager/KPIDashboard";
 import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
 import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
 import { DataRetention } from "@/components/manager/DataRetention";
+import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
+import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2 } from "lucide-react";
@@ -97,6 +99,8 @@ export default function Manager() {
             <TabsTrigger value="loyalty">Loyalty</TabsTrigger>
             <TabsTrigger value="branches">Branches</TabsTrigger>
             <TabsTrigger value="bulk-orders">Bulk Orders</TabsTrigger>
+            <TabsTrigger value="user-roles">User Roles</TabsTrigger>
+            <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="2fa">2FA</TabsTrigger>
             <TabsTrigger value="retention">Data Retention</TabsTrigger>
@@ -212,6 +216,14 @@ export default function Manager() {
 
           <TabsContent value="retention">
             <DataRetention />
+          </TabsContent>
+
+          <TabsContent value="user-roles">
+            <UserRolesManagement />
+          </TabsContent>
+
+          <TabsContent value="categories">
+            <CategoriesCRUD />
           </TabsContent>
         </Tabs>
       </div>

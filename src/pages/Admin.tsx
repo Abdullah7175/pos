@@ -16,6 +16,8 @@ import { FinancialReports } from "@/components/manager/FinancialReports";
 import { SecurityMonitoring } from "@/components/manager/SecurityMonitoring";
 import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
 import { DataRetention } from "@/components/manager/DataRetention";
+import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
+import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 
 export default function Admin() {
   const { user } = useAuth();
@@ -73,6 +75,8 @@ export default function Admin() {
             <TabsTrigger value="branches">Branches</TabsTrigger>
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
+            <TabsTrigger value="user-roles">User Roles</TabsTrigger>
+            <TabsTrigger value="categories">Categories</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="2fa">2FA</TabsTrigger>
             <TabsTrigger value="retention">Data Retention</TabsTrigger>
@@ -124,6 +128,14 @@ export default function Admin() {
 
           <TabsContent value="retention">
             <DataRetention />
+          </TabsContent>
+
+          <TabsContent value="user-roles">
+            <UserRolesManagement />
+          </TabsContent>
+
+          <TabsContent value="categories">
+            <CategoriesCRUD />
           </TabsContent>
         </Tabs>
       </div>
