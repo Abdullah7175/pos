@@ -1940,10 +1940,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      promote_to_admin: { Args: { _user_id: string }; Returns: undefined }
+      promote_to_manager: { Args: { _user_id: string }; Returns: undefined }
       run_data_retention_cleanup: { Args: never; Returns: Json }
     }
     Enums: {
-      app_role: "manager" | "cashier"
+      app_role: "manager" | "cashier" | "admin"
       kds_status: "pending" | "preparing" | "ready"
       modifier_type: "size" | "addon" | "remove"
       order_status:
@@ -2082,7 +2084,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["manager", "cashier"],
+      app_role: ["manager", "cashier", "admin"],
       kds_status: ["pending", "preparing", "ready"],
       modifier_type: ["size", "addon", "remove"],
       order_status: ["pending", "preparing", "ready", "completed", "cancelled"],

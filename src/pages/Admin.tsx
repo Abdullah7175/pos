@@ -22,7 +22,7 @@ import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
 export default function Admin() {
   const { user, loading: authLoading } = useAuth();
 
-  const { data: hasManagerRole, isLoading: roleLoading } = useQuery({
+  const { data: hasAdminRole, isLoading: roleLoading } = useQuery({
     queryKey: ["admin-role", user?.id],
     queryFn: async () => {
       if (!user) {
@@ -32,7 +32,7 @@ export default function Admin() {
       console.log("Admin: Checking role for user:", user.id);
       const { data, error } = await supabase.rpc("has_role", {
         _user_id: user.id,
-        _role: "manager",
+        _role: "admin",
       });
       console.log("Admin: Role check result:", data, error);
       return data;
@@ -42,7 +42,7 @@ export default function Admin() {
 
   const isLoading = authLoading || roleLoading;
 
-  console.log("Admin render:", { user: user?.id, hasManagerRole, isLoading, authLoading, roleLoading });
+  console.log("Admin render:", { user: user?.id, hasAdminRole, isLoading, authLoading, roleLoading });
 
   if (isLoading) {
     return (
@@ -57,8 +57,8 @@ export default function Admin() {
     return <Navigate to="/auth" replace />;
   }
 
-  if (!hasManagerRole) {
-    console.log("Admin: User has no manager role, redirecting to /");
+  if (!hasAdminRole) {
+    console.log("Admin: User has no admin role, redirecting to /");
     return <Navigate to="/" replace />;
   }
 
