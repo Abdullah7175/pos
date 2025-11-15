@@ -32,8 +32,10 @@ import { TwoFactorAuth } from "@/components/manager/TwoFactorAuth";
 import { DataRetention } from "@/components/manager/DataRetention";
 import { UserRolesManagement } from "@/components/manager/UserRolesManagement";
 import { CategoriesCRUD } from "@/components/manager/CategoriesCRUD";
+import { AttendanceManagement } from "@/components/manager/AttendanceManagement";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { Loader2, BarChart3 } from "lucide-react";
 
 export default function Manager() {
@@ -93,13 +95,26 @@ export default function Manager() {
       <div className="relative border-b bg-gradient-primary overflow-hidden">
         <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]" />
         <div className="container relative mx-auto px-4 py-8">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-sm shadow-lg">
-              <BarChart3 className="h-8 w-8 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-2xl bg-white/20 backdrop-blur-sm shadow-lg">
+                <BarChart3 className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-white">Manager Dashboard</h1>
+                <p className="text-white/90 mt-1">Operational control center</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-white">Manager Dashboard</h1>
-              <p className="text-white/90 mt-1">Operational control center</p>
+            <div className="flex gap-2">
+              <Button variant="secondary" asChild>
+                <a href="/hr/payroll">Payroll</a>
+              </Button>
+              <Button variant="secondary" asChild>
+                <a href="/support-portal">Support</a>
+              </Button>
+              <Button variant="secondary" asChild>
+                <a href="/analytics-hub">Analytics</a>
+              </Button>
             </div>
           </div>
         </div>
@@ -120,6 +135,7 @@ export default function Manager() {
             <TabsTrigger value="qr-codes">QR Codes</TabsTrigger>
             <TabsTrigger value="suppliers">Suppliers</TabsTrigger>
             <TabsTrigger value="shifts">Shifts</TabsTrigger>
+            <TabsTrigger value="attendance">Attendance</TabsTrigger>
             <TabsTrigger value="orders">Orders</TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="reordering">Smart Reorder</TabsTrigger>
@@ -174,6 +190,10 @@ export default function Manager() {
 
           <TabsContent value="shifts">
             <ShiftScheduling />
+          </TabsContent>
+
+          <TabsContent value="attendance">
+            <AttendanceManagement />
           </TabsContent>
 
           <TabsContent value="orders">

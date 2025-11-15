@@ -1410,6 +1410,93 @@ export type Database = {
           },
         ]
       }
+      payrolls: {
+        Row: {
+          base_pay: number | null
+          bonuses: number | null
+          branch_id: string | null
+          created_at: string | null
+          created_by: string | null
+          deductions: number | null
+          employee_id: string
+          hourly_rate: number | null
+          id: string
+          net_pay: number | null
+          notes: string | null
+          overtime_hours: number | null
+          overtime_pay: number | null
+          payment_date: string | null
+          payment_method: string | null
+          period_end: string
+          period_start: string
+          status: string | null
+          tax_amount: number | null
+          total_hours: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          base_pay?: number | null
+          bonuses?: number | null
+          branch_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deductions?: number | null
+          employee_id: string
+          hourly_rate?: number | null
+          id?: string
+          net_pay?: number | null
+          notes?: string | null
+          overtime_hours?: number | null
+          overtime_pay?: number | null
+          payment_date?: string | null
+          payment_method?: string | null
+          period_end: string
+          period_start: string
+          status?: string | null
+          tax_amount?: number | null
+          total_hours?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          base_pay?: number | null
+          bonuses?: number | null
+          branch_id?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          deductions?: number | null
+          employee_id?: string
+          hourly_rate?: number | null
+          id?: string
+          net_pay?: number | null
+          notes?: string | null
+          overtime_hours?: number | null
+          overtime_pay?: number | null
+          payment_date?: string | null
+          payment_method?: string | null
+          period_end?: string
+          period_start?: string
+          status?: string | null
+          tax_amount?: number | null
+          total_hours?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payrolls_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payrolls_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active: boolean | null
@@ -1826,6 +1913,45 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_metadata: {
+        Row: {
+          auto_generated: boolean | null
+          canonical_url: string | null
+          description: string
+          id: string
+          keywords: string[] | null
+          last_updated: string | null
+          og_image: string | null
+          page_route: string
+          robots_directive: string | null
+          title: string
+        }
+        Insert: {
+          auto_generated?: boolean | null
+          canonical_url?: string | null
+          description: string
+          id?: string
+          keywords?: string[] | null
+          last_updated?: string | null
+          og_image?: string | null
+          page_route: string
+          robots_directive?: string | null
+          title: string
+        }
+        Update: {
+          auto_generated?: boolean | null
+          canonical_url?: string | null
+          description?: string
+          id?: string
+          keywords?: string[] | null
+          last_updated?: string | null
+          og_image?: string | null
+          page_route?: string
+          robots_directive?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       shift_schedules: {
         Row: {
           branch_id: string | null
@@ -1912,6 +2038,135 @@ export type Database = {
           phone?: string
         }
         Relationships: []
+      }
+      support_messages: {
+        Row: {
+          attachments: Json | null
+          created_at: string | null
+          id: string
+          is_internal: boolean | null
+          message: string
+          sender_id: string | null
+          sender_type: string
+          ticket_id: string
+        }
+        Insert: {
+          attachments?: Json | null
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          message: string
+          sender_id?: string | null
+          sender_type: string
+          ticket_id: string
+        }
+        Update: {
+          attachments?: Json | null
+          created_at?: string | null
+          id?: string
+          is_internal?: boolean | null
+          message?: string
+          sender_id?: string | null
+          sender_type?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          ai_summary: string | null
+          assigned_agent_id: string | null
+          branch_id: string | null
+          channel: string | null
+          created_at: string | null
+          customer_email: string | null
+          customer_id: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          description: string
+          id: string
+          order_id: string | null
+          priority: string | null
+          resolved_at: string | null
+          status: string | null
+          subject: string
+          tags: string[] | null
+          ticket_number: string
+          updated_at: string | null
+        }
+        Insert: {
+          ai_summary?: string | null
+          assigned_agent_id?: string | null
+          branch_id?: string | null
+          channel?: string | null
+          created_at?: string | null
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          description: string
+          id?: string
+          order_id?: string | null
+          priority?: string | null
+          resolved_at?: string | null
+          status?: string | null
+          subject: string
+          tags?: string[] | null
+          ticket_number: string
+          updated_at?: string | null
+        }
+        Update: {
+          ai_summary?: string | null
+          assigned_agent_id?: string | null
+          branch_id?: string | null
+          channel?: string | null
+          created_at?: string | null
+          customer_email?: string | null
+          customer_id?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          description?: string
+          id?: string
+          order_id?: string | null
+          priority?: string | null
+          resolved_at?: string | null
+          status?: string | null
+          subject?: string
+          tags?: string[] | null
+          ticket_number?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_2fa_secrets: {
         Row: {
@@ -2020,6 +2275,7 @@ export type Database = {
       archive_old_orders: { Args: never; Returns: number }
       cleanup_old_audit_logs: { Args: never; Returns: undefined }
       cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      generate_ticket_number: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
