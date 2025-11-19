@@ -136,7 +136,7 @@ const POS = () => {
     if (existingItem) {
       setOrderItems(
         orderItems.map((oi) =>
-          oi.id === existingItem.id
+          (isCombo ? oi.combo_id === itemId : oi.menu_item_id === itemId)
             ? {
                 ...oi,
                 quantity: oi.quantity + 1,
