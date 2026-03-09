@@ -19,13 +19,15 @@ This guide covers deploying your FastBite POS system to Vercel with full SEO opt
 4. Select your GitHub repository
 
 ### Step 2: Configure Environment Variables
-In Vercel dashboard, add these environment variables:
+In Vercel dashboard, add these environment variables (use your Supabase project values):
 
 ```bash
-VITE_SUPABASE_PROJECT_ID=huosoamakzlyrftxufpo
-VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...your-key-here
-VITE_SUPABASE_URL=https://huosoamakzlyrftxufpo.supabase.co
+VITE_SUPABASE_PROJECT_ID=epljdlfpbzrsenhvxrxt
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...your-anon-public-key
+VITE_SUPABASE_URL=https://epljdlfpbzrsenhvxrxt.supabase.co
 ```
+
+Get the anon key from Supabase Dashboard → Project Settings → API → anon public.
 
 ### Step 3: Deploy
 - Click "Deploy"

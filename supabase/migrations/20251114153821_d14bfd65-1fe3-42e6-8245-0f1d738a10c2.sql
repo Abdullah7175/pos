@@ -1,5 +1,4 @@
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- Use built-in gen_random_uuid() (PostgreSQL 13+), no extension needed
 
 -- Create enum types
 CREATE TYPE app_role AS ENUM ('manager', 'cashier');
@@ -22,7 +21,7 @@ CREATE TABLE profiles (
 
 -- User roles table (CRITICAL for security)
 CREATE TABLE user_roles (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role app_role NOT NULL,
   created_at TIMESTAMPTZ DEFAULT now(),
@@ -46,7 +45,7 @@ $$;
 
 -- Categories table
 CREATE TABLE categories (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   display_order INTEGER NOT NULL DEFAULT 0,
   color TEXT NOT NULL DEFAULT '#FF6B35',
@@ -56,7 +55,7 @@ CREATE TABLE categories (
 
 -- Menu items table
 CREATE TABLE menu_items (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   base_price DECIMAL(10,2) NOT NULL,
@@ -69,7 +68,7 @@ CREATE TABLE menu_items (
 
 -- Modifiers table
 CREATE TABLE modifiers (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   type modifier_type NOT NULL,
   required BOOLEAN DEFAULT false,
@@ -79,7 +78,7 @@ CREATE TABLE modifiers (
 
 -- Modifier options table
 CREATE TABLE modifier_options (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   modifier_id UUID NOT NULL REFERENCES modifiers(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   price_adjustment DECIMAL(10,2) DEFAULT 0,
@@ -96,7 +95,7 @@ CREATE TABLE item_modifiers (
 
 -- Combos table
 CREATE TABLE combos (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   combo_price DECIMAL(10,2) NOT NULL,
   image_url TEXT,
@@ -106,7 +105,7 @@ CREATE TABLE combos (
 
 -- Combo items table
 CREATE TABLE combo_items (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   combo_id UUID NOT NULL REFERENCES combos(id) ON DELETE CASCADE,
   menu_item_id UUID NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
   quantity INTEGER NOT NULL DEFAULT 1,
@@ -117,7 +116,7 @@ CREATE TABLE combo_items (
 
 -- Inventory components table
 CREATE TABLE inventory_components (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   unit TEXT NOT NULL,
   current_stock DECIMAL(10,2) NOT NULL DEFAULT 0,
@@ -129,7 +128,7 @@ CREATE TABLE inventory_components (
 
 -- Recipes table (links menu items to inventory components)
 CREATE TABLE recipes (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   menu_item_id UUID NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
   modifier_option_id UUID REFERENCES modifier_options(id),
   inventory_component_id UUID NOT NULL REFERENCES inventory_components(id) ON DELETE CASCADE,
@@ -139,7 +138,7 @@ CREATE TABLE recipes (
 
 -- Orders table
 CREATE TABLE orders (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_number SERIAL UNIQUE,
   order_type order_type NOT NULL DEFAULT 'dine_in',
   status order_status NOT NULL DEFAULT 'pending',
@@ -154,7 +153,7 @@ CREATE TABLE orders (
 
 -- Order items table
 CREATE TABLE order_items (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   menu_item_id UUID REFERENCES menu_items(id),
   combo_id UUID REFERENCES combos(id),
@@ -168,7 +167,7 @@ CREATE TABLE order_items (
 
 -- Order item modifiers table
 CREATE TABLE order_item_modifiers (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_item_id UUID NOT NULL REFERENCES order_items(id) ON DELETE CASCADE,
   modifier_option_id UUID NOT NULL REFERENCES modifier_options(id),
   price_adjustment DECIMAL(10,2) DEFAULT 0,
@@ -177,7 +176,7 @@ CREATE TABLE order_item_modifiers (
 
 -- Payments table
 CREATE TABLE payments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
   payment_method payment_method NOT NULL,
   amount DECIMAL(10,2) NOT NULL,
